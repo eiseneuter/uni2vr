@@ -33,9 +33,13 @@ namespace GUVR.App
         List<Entry> Shown()
         {
             IEnumerable<Entry> p = Rows.Where(r => r.Key != null);
+            if (filter != "") p = p.Where(r => r.Title.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || (r.File ?? "").IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0);
             Func<Entry, IComparable> by = sort == 0 ? (Func<Entry, IComparable>)(r => r.Fav) : sort == 1 ? r => r.Title.ToLowerInvariant() : sort == 2 ? (Func<Entry, IComparable>)(r => r.Play) : r => r.Changed;
             p = desc ? p.OrderByDescending(by).ThenBy(r => r.Title) : p.OrderBy(by).ThenBy(r => r.Title); return Rows.Where(r => r.Key == null).Concat(p).ToList();
         }
+        // only the profiles whose name or ini file contains this text; the default row always stays
+        string filter = "";
+        public void Filter(string s) { filter = (s ?? "").Trim(); scroll = 0; if (chosen != null) Visible_(chosen); Invalidate(); }
         public void Pick(string key) { chosen = Rows.FirstOrDefault(r => r.Key == key) ?? Rows.FirstOrDefault(r => r.Key == null); Visible_(chosen); Invalidate(); }
         void Visible_(Entry e) { int n = Shown().IndexOf(e); if (n < 0) return; float y = n * RowH, room = Height - HeadH; if (y < scroll) scroll = y; else if (y + RowH > scroll + room) scroll = y + RowH - room; }
 

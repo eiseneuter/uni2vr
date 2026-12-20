@@ -157,6 +157,7 @@ namespace GUVR
             headAim = Cfg.S("Aim", "hand").ToLower() == "head"; Body.Ride(L(17) * L(17) + L(18) * L(18) < .02f, dt); bool eyes = rig.InBody && !Body.Riding; if (menuOpen && ptr != "always" && Talk(real, haveWorld, fp || eyes, dt)) menuOpen = false; steady = !fp && !eyes && !menuOpen && forced != 2 && SteadyNow(haveWorld, camRot, dt);
             mode = forced == 1 ? Mode.Menu : forced == 2 ? Mode.Pad : menuOpen ? Mode.Menu : (fp || eyes || steady) && (handValid || headAim) ? Mode.Aim : Mode.Pad;
             if (mode != last && mode != Mode.Menu && !Mouse.Desk) Mouse.Restore(); /* back in the game: the mouse is locked again if the game wants that, else its own cursor would show while playing */
+            if (mode != last) { if (last == Mode.Aim) { leftView = aimView; leftCamYaw = aimCamYaw; leftAt = camBefore; away = true; } if (mode == Mode.Aim && away) { away = false; backTill = Time.unscaledTime + 1.5f; } }
             if (mode != last) { Native.guvr_log("controls: " + mode + (forced > 0 ? " (forced)" : mode == Mode.Menu ? " (" + (ptr == "always" ? "always" : !haveWorld ? "no 3D camera" : Time.timeScale == 0 ? "paused" : UiProbe.menu ? UiProbe.flat + " + " + UiProbe.world.Count + " buttons" : rig.GameCursor ? "the game's own cursor" : "mouse free" + (Mouse.Visible ? " and visible" : "")) + ")" : steady ? " (third person)" : eyes ? " (eyes of the figure)" : "")); last = mode; Native.guvr_mouse_button(0, 0); Native.guvr_mouse_button(1, 0); ReleaseKeys(); ResetLoop(); Mouse.Restore(); newMode = true; startPulse = 0; if (plugState == 1 || plugState == 2) Plug(0, false, "gamepad is back, next try later"); }
 
             // left menu button = Start. GUVR's own switches are the Hotkeys (button pairs in the menu).
@@ -182,6 +183,7 @@ namespace GUVR
             }
             else if (mode == Mode.Aim)
             {
+                if (backTill > 0) ViewBack(haveWorld, camPos, camRot); aimView = viewYaw; aimCamYaw = Rig.Yaw(camRot);
                 camBefore = camPos; if (!km || DirX) Turn(rx, dt); if (!km) { if (!byStick) Wheel(ry); rx = ry = 0; } bool idle = lx * lx + ly * ly < .06f; if (rig.InBody) { if (idle) Body.Face(rig.Main, headYaw, dt); }
                 Vector2 m = Turned(lx, ly, Mathf.DeltaAngle(Rig.Yaw(camRot), headYaw)); lx = m.x; ly = m.y;   // always where the player looks
                 bool push = byStick && Mathf.Abs(R(18)) > .8f; /* exercises like "look up" want the real stick, held */ if (aimHold || push) ResetLoop(); else AimLoop(camPos, camRot, dt, byStick, headYaw, lt, rt); if (push) { rx = 0; ry = R(18); } else if (byStick) { rx = stickX; ry = stickY; } else if (how == "auto" && !steady) CheckPlug();
@@ -448,6 +450,16 @@ namespace GUVR
             turnAt = p; turnYaw = y; turnFrame = Time.frameCount;
         }
         Vector3 camBefore;
+        // Back from a menu: games often show their menus through another camera (a map, a room in the background), and the view followed it. The game camera from before
+        // still looks where it did, and the loop would swing it round to the menu camera's direction (a quick jerk, then the world faces elsewhere).
+        // Is the game camera back at its place, the view is the one from before the menu, plus what the game itself turned the camera meanwhile.
+        float aimView, aimCamYaw, leftView, leftCamYaw, backTill; Vector3 leftAt; bool away;
+        void ViewBack(bool haveWorld, Vector3 camPos, Quaternion camRot)
+        {
+            if (Time.unscaledTime > backTill) { backTill = 0; return; } if (!haveWorld || (camPos - leftAt).magnitude > 2 * rig.worldScale) return;
+            float was = viewYaw; viewYaw = Mathf.Repeat(leftView + Mathf.DeltaAngle(leftCamYaw, Rig.Yaw(camRot)), 360); hasView = true; slip = 0; backTill = 0; ResetLoop();
+            if (Mathf.Abs(Mathf.DeltaAngle(was, viewYaw)) > 2) Native.guvr_log("back from the menu: the view as before (" + Mathf.DeltaAngle(was, viewYaw).ToString("F0") + " degrees)");
+        }
         void FollowGame(Quaternion camRot) { slip = 0; viewYaw = Rig.Yaw(camRot); }
         void Turn(float x, float dt)
         {

@@ -120,6 +120,32 @@ namespace GUVR.App
     }
 
     // a surface with rounded corners; children that are transparent show it through
+    // a search field: a rounded field with a magnifier in front, a grey hint while it is empty and a cross to empty it. Esc empties it as well.
+    class Search : Card
+    {
+        public readonly TextBox Box = new TextBox { BorderStyle = BorderStyle.None };
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, string l);
+        public Search(string hint)
+        {
+            Fill = Theme.Surface; Box.BackColor = Fill; Box.ForeColor = Theme.Fg; Controls.Add(Box); Cursor = Cursors.IBeam;
+            Box.HandleCreated += (s, e) => SendMessage(Box.Handle, 0x1501, (IntPtr)1, hint);   // EM_SETCUEBANNER: the hint stays while the field has the focus
+            Box.TextChanged += (s, e) => Invalidate(); Box.GotFocus += (s, e) => Invalidate(); Box.LostFocus += (s, e) => Invalidate();
+            Box.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { Box.Text = ""; e.SuppressKeyPress = true; } };
+        }
+        RectangleF Cross { get { float k = Theme.Scale(this); return new RectangleF(Width - 24 * k, 0, 24 * k, Height); } }
+        protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); float k = Theme.Scale(this); int x = (int)(28 * k); Box.SetBounds(x, (Height - Box.Height) / 2, Math.Max(10, Width - x - (int)(26 * k)), Box.Height); }
+        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); Cursor = Box.Text != "" && Cross.Contains(e.Location) ? Cursors.Hand : Cursors.IBeam; }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (Box.Text != "" && Cross.Contains(e.Location)) Box.Text = ""; Box.Focus(); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e); Graphics g = e.Graphics; float k = Theme.Scale(this); g.SmoothingMode = SmoothingMode.AntiAlias; RectangleF r = ClientRectangle;
+            Theme.Stroke(g, r, Box.Focused ? Theme.Accent : Theme.Line, Radius * k);
+            float cx = 14 * k, cy = Height / 2f - 1 * k, rad = 4.5f * k;
+            using (Pen p = new Pen(Theme.Dim, 1.6f * k)) { g.DrawEllipse(p, cx - rad, cy - rad, rad * 2, rad * 2); g.DrawLine(p, cx + rad * .7f, cy + rad * .7f, cx + rad * 1.6f, cy + rad * 1.6f); }
+            if (Box.Text != "") { RectangleF c = Cross; float mx = c.X + c.Width / 2 - 2 * k, my = Height / 2f, d = 3.5f * k; using (Pen p = new Pen(Theme.Dim, 1.6f * k)) { g.DrawLine(p, mx - d, my - d, mx + d, my + d); g.DrawLine(p, mx - d, my + d, mx + d, my - d); } }
+        }
+    }
+
     class Card : Panel
     {
         public Color Fill = Theme.Surface; public float Radius = Theme.Radius;
