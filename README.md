@@ -10,7 +10,7 @@
 - **Stereo rendering through OpenXR**, with dynamic resolution, SMAA / SMAA Temporal / Supersampling and sharpening.
 - **First person view** for third-person games, world scale (measured automatically), lock horizon, head bobbing off.
 - **Motion controls**: aim with the hand or the head, the weapon follows the main hand, a crosshair where the shot lands, walk in head direction, snap or smooth turning.
-- **Touch controllers act as a gamepad**, freely mappable; keyboard and mouse mapping for games without gamepad support; hotkeys for quick switches.
+- **Touch controllers act as a gamepad**, freely mappable; keyboard and mouse mapping for games without gamepad support; hotkeys: button combinations that switch options or press any gamepad button while held (like the UEVR Custom Combo Mapper).
 - **HUD and menus on a curved panel** that follows your view or stays in the room. In menus the controller is the mouse.
 - **Disturbing effects off**: motion blur, depth of field, film grain, chromatic aberration, vignette, camera shake and more.
 - **Profiles per game**, import/export, favorites and your own playability rating.

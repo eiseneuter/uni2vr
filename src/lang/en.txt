@@ -150,6 +150,8 @@ How far the stick must move before anything happens.
 Right Stick Deadzone
 Press both buttons together. If one is set to –, the other one is enough. Names: Touch controller.
 The controller vibrates briefly after switching. The game does not receive these buttons.
+Gamepad buttons: the game receives the button as long as the combination is held.
+Held together, the game receives this gamepad button instead of the two buttons.
 Re-Center
 Resets view direction and position.
 Recalibrate

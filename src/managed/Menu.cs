@@ -205,7 +205,7 @@ namespace GUVR
         {
             Box(x, y + 5, w, RowH - 10, on ? Acc : Line, 7); bool lo = on && In(x, Nudge + 6), hi = on && In(x + w - Nudge - 6, Nudge + 6);
             Text(x + 2, y - 2, Nudge, RowH, "‹", 26, lo ? White : on ? 0xFFD6E6FF : Dim, 1); Text(x + w - Nudge - 2, y - 2, Nudge, RowH, "›", 26, hi ? White : on ? 0xFFD6E6FF : Dim, 1);
-            string t = Lang.T(i.names[Index(i)]) + (i.names.Length > 6 ? " ▾" : ""); float room = (w - 2 * Nudge) / Mathf.Max(1, t.Length); /* long values get a smaller font, they stay on one line */
+            string t = Lang.T(i.names[Index(i)]); float room = (w - 2 * Nudge) / Mathf.Max(1, t.Length); /* long values get a smaller font, they stay on one line */
             Text(x + Nudge, y, w - 2 * Nudge, RowH, t, room >= 11 ? 20 : room >= 9.5f ? 17 : 15, on ? White : Fg, 1);
         }
         // a switch: the knob slides over when the value changes

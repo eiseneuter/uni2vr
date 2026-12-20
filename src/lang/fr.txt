@@ -144,196 +144,198 @@
 150|Zone morte stick droit
 151|Appuyer sur les deux boutons ensemble. Si l'un est sur –, l'autre suffit. Noms : manette Touch.
 152|La manette vibre brièvement après la bascule. Le jeu ne reçoit pas ces boutons.
-153|Recentrer
-154|Réinitialise la direction de vue et la position.
-155|Recalibrer
-156|Retrouve le personnage, réapprend la marche et remesure la visée. Après un changement des touches ou de la sensibilité de la souris, ou si la First Person View est sur le mauvais personnage.
-157|Quitter le jeu
-158|La progression non sauvegardée est perdue.
-159|Système
-160|Garder le jeu au premier plan
-161|Ramène la fenêtre du jeu au premier plan quand une autre fenêtre prend le focus. Pour les jeux qui n'acceptent les entrées qu'au premier plan.
-162|Figer le jeu
-163|Met le jeu en pause tant que ce menu est ouvert. À désactiver pour les jeux en ligne.
-164|Réinitialiser
-165|Annule tous les réglages du menu pour ce jeu.
-166|Flou de mouvement
-167|Profondeur de champ
-168|Flou des menus
-169|Grain de film
-170|Aberration chromatique
-171|Vignettage
-172|Distorsion de l'objectif
-173|TAA du jeu
-174|Réflexions en espace écran (SSR)
-175|Saleté sur l'objectif
-176|Grip gauche
-177|Grip droit
-178|Gâchette gauche (LT)
-179|Gâchette droite (RT)
-180|Stick gauche (L3)
-181|Stick droit (R3)
-182|Bouton Menu (court)
-183|Croix haut
-184|Croix bas
-185|Croix gauche
-186|Croix droite
-187|Aucun
-188|Stick gauche haut
-189|Stick gauche bas
-190|Stick gauche à gauche
-191|Stick gauche à droite
-192|Stick droit haut
-193|Stick droit bas
-194|Stick droit à gauche
-195|Stick droit à droite
-196|Bouger la souris
-197|Clic gauche
-198|Clic droit
-199|Clic molette
-200|Souris précédent
-201|Souris suivant
-202|Molette haut
-203|Molette bas
-204|Espace
-205|Entrée
-206|Échap
-208|Retour arrière
-209|Maj gauche
-210|Maj droite
-211|Ctrl gauche
-212|Ctrl droite
-213|Alt
-214|Alt Gr
-215|Verr. Maj
-216|Inser
-217|Suppr
-218|Origine
-219|Fin
-220|Page préc.
-221|Page suiv.
-222|Flèche haut
-223|Flèche bas
-224|Flèche gauche
-225|Flèche droite
-226|Impr. écran
-227|Arrêt défil.
-229|Vue recentrée
-230|Recalibrage : fais quelques pas en maintenant le stick gauche vers l'avant. La visée est mesurée après la fermeture du menu.
-231|Sûr ? Appuie à nouveau.
-232|Réglages par défaut rétablis
-233|Quitter ? Appuie à nouveau. La progression non sauvegardée est perdue.
-234|Cette combinaison appartenait à « {0} », elle y est maintenant vide.
-235|Personnage, déplacement, visée
-236|{0} par œil
-237|(gauche)
-238|(droite)
-239|Le jeu ne s'est pas fermé. Appuie à nouveau pour forcer.
-240|Bouton de souris : sélectionner     Molette : défiler     Origine / clic droit : fermer     Glisser la barre de titre : déplacer
-241|Gâchette / A : sélectionner     Sticks : défiler     B : fermer     RGrip / LGrip : déplacer     LStick + RStick (0,5 s) / Origine : ouvrir / fermer
-242|Uni2VR ne détecte actuellement ni arme ni bras. Sors une arme en jeu et vise brièvement de haut en bas.
-243|Actif dans le jeu, en attente du casque
-244|Casque déconnecté, en attente
-245|Actuellement à la souris : le mappage clavier remplace la manette.
-246|Actuellement à la souris : le jeu n'a pas encore demandé de manette.
-247|Actuellement à la souris : le stick droit ne tourne pas la caméra de ce jeu, ou trop lentement.
-248|Actuellement au stick droit.
-249|Uni2VR est déjà lancé.
-250|Passer en VR automatiquement
-251|Dossier des profils
-252|Aide
-253|Profils
-254|Tous les jeux (par défaut)
-255|Jeu
-256|Jouable
-257|Modifié
-258|Lancer en VR
-259|Importer
-260|Exporter
-261|Supprimer
-262|Ouvrir
-263|Fichier log
-264|Développeur
-265|Appliquer à tous les jeux
-266|Recherche des jeux en cours...
-267|Quitter {0} ? La progression non sauvegardée est perdue.
-268|{0} ne répond pas. Forcer la fermeture ?
-269|Impossible de fermer le jeu :
-270|Prêt
-271|Choisis un profil de jeu et appuie sur « Démarrer en VR », ou lance-le normalement depuis ton launcher. Uni2VR détecte le démarrage et le passe en VR. Le casque doit déjà être connecté.
-272|tourne sur la même carte graphique que le casque
-273|Le jeu tourne sur une autre carte graphique que le casque. Branche l'écran sur la carte graphique qui alimente le casque et relance le jeu.
-274|soit chargé dès le début (Direct3D 9)
-275|Le jeu signale lui-même une erreur au démarrage.
-276|Le jeu ne démarre pas.
-277|tourne avec sa propre API graphique, car il ne démarre pas avec Direct3D 11
-278|Chargement...
-279|Réglages en jeu : maintiens les deux sticks enfoncés 0,5 seconde.
-280|Ce jeu ne propose ni Direct3D 11 ni Direct3D 9. Uni2VR ne peut pas l'afficher.
-281|Réessayer
-282|Le jeu a une protection anti-triche. Uni2VR reste à l'écart pour que ton compte ne soit pas banni.
-283|Le jeu est un programme IL2CPP 32 bits. Uni2VR ne le prend pas en charge.
-284|Le jeu semble avoir sa propre prise en charge VR, Uni2VR ne le prend donc pas en charge de lui-même.
-285|Prendre en charge quand même
-286|En cours, mais encore sans VR.
-287|Prendre en charge
-288|Choisis d'abord un jeu dans la liste, ou lance-le.
-289|Arrêter la note vocale
-290|Enregistrer une note vocale
-291|Aucun jeu choisi
-292|Clique d'abord sur un jeu dans la liste ci-dessous. S'il manque, lance-le une fois normalement et Uni2VR l'ajoute.
-293|Recherche du jeu dans les bibliothèques Steam...
-294|Le jeu n'est pas installé ou ne vient pas de Steam. Lance-le une fois toi-même pour que Uni2VR retienne son emplacement.
-295|Démarrage...
-296|Ce n'est pas un jeu Unity.
-297|Échec du démarrage :
-298|affiche une image adaptée à la VR
-299|Chargement de Uni2VR...
-300|Le jeu doit redémarrer une fois pour qu'il {0}. La progression non sauvegardée est perdue.
-301|Redémarrer le jeu
-302|Le jeu redémarre une fois pour qu'il {0}...
-303|Profil Uni2VR
-304|Importer des profils
-305|Le profil {0} existe déjà. L'écraser ?
-306|Exporter le profil (garder le nom du fichier)
-307|Supprimer le profil {0} ? Les réglages par défaut s'appliquent alors de nouveau au jeu.
-308|VR active ({0} par œil)
-309|Remettre tous les réglages de tous les jeux par défaut ? Les valeurs des profils individuels sont conservées.
-310|Supprimer toutes les valeurs propres à ce profil ? Les réglages pour tous les jeux s'appliquent alors.
-311|Langue de Uni2VR et du menu en jeu.
-312|Copie les valeurs de ce profil dans les réglages pour tous les jeux.
-313|Retour aux valeurs par défaut.
-314|Développeur : notes vocales par jeu
-315|Prise en charge auto
-316|Ancien rendu (Direct3D 9)
-317|Réglages pour tous les jeux
-318|Profil : {0}
-319|S'applique maintenant à tous les jeux sans valeur propre. Taille et décalages de l'arme, échelle du monde et type de caméra restent propres à ce profil.
-320|Supprimer la valeur propre à ce profil. Le réglage pour tous les jeux s'applique alors de nouveau.
-321|Retour à la valeur par défaut.
-322|en cours
-323|Impossible de fermer le jeu.
-324|Le dossier du jeu contient encore l'ancienne version de Uni2VR (version.dll et dossier Uni2VR). Supprime-les.
-325|Uni2VR ne peut pas extraire ses fichiers :
-326|L'injection prend trop de temps
-327|Pas d'accès au jeu. S'il tourne en administrateur, lance aussi Uni2VR ainsi.
-328|Le jeu n'a pas chargé Uni2VR (antivirus ?)
-329|Échec de l'injection, code
-330|Injection impossible (antivirus ?) :
-331|Aucun micro trouvé (erreur
-332|Impossible de démarrer le micro.
-333|Erreur : guvr_core.dll ne se charge pas
-334|Erreur : le runtime .NET ne démarre pas dans le jeu
-335|Erreur au démarrage dans le jeu, voir le journal
-336|Erreur : GUVR.Managed ne se charge pas
-337|Erreur : GUVR.Entry.Init manque
-338|Aucun runtime Mono trouvé
-339|Jeu IL2CPP 32 bits : non pris en charge
-340|Jeu IL2CPP aux fonctions masquées : non pris en charge
-341|Erreur : le runtime Mono ne correspond pas
-342|En attente de la fenêtre du jeu
-343|Erreur : échec du hook de fenêtre
-344|Démarrage de la VR dans le jeu
-345|Erreur : le jeu a épuisé toute la mémoire et a été fermé
-346|Réglages en jeu\nMaintiens les deux sticks enfoncés 0,5 seconde ou appuie sur Origine au clavier : le menu apparaît alors aussi sur l'écran et s'utilise à la souris. Tout s'applique aussitôt et est sauvegardé par jeu. Les changements dans cette fenêtre s'appliquent aussi au jeu en cours.\n\nClavier en jeu\nOrigine = menu\nFin = recentrer\nPage préc., Page suiv. = échelle du monde\n\nManettes Touch\nSticks, gâchettes, A/B/X/Y comme une manette Xbox, grips = LB/RB\nBouton Menu court = Start\n\nDans les menus : la manette de la main dominante est la souris, gâchette = clic, B Xbox = retour (X sur la manette), ferme aussi inventaire et carte\n\nÀ la première personne : la main dominante vise, gâchette droite/gauche = tirer/viser, le stick droit tourne\n\nÀ la troisième personne : maintiens la gâchette gauche, la main vise alors
-347|utilise Direct3D 11
+153|Boutons de manette : le jeu reçoit le bouton tant que la combinaison est maintenue.
+154|Maintenus ensemble, le jeu reçoit ce bouton de manette au lieu des deux boutons.
+155|Recentrer
+156|Réinitialise la direction de vue et la position.
+157|Recalibrer
+158|Retrouve le personnage, réapprend la marche et remesure la visée. Après un changement des touches ou de la sensibilité de la souris, ou si la First Person View est sur le mauvais personnage.
+159|Quitter le jeu
+160|La progression non sauvegardée est perdue.
+161|Système
+162|Garder le jeu au premier plan
+163|Ramène la fenêtre du jeu au premier plan quand une autre fenêtre prend le focus. Pour les jeux qui n'acceptent les entrées qu'au premier plan.
+164|Figer le jeu
+165|Met le jeu en pause tant que ce menu est ouvert. À désactiver pour les jeux en ligne.
+166|Réinitialiser
+167|Annule tous les réglages du menu pour ce jeu.
+168|Flou de mouvement
+169|Profondeur de champ
+170|Flou des menus
+171|Grain de film
+172|Aberration chromatique
+173|Vignettage
+174|Distorsion de l'objectif
+175|TAA du jeu
+176|Réflexions en espace écran (SSR)
+177|Saleté sur l'objectif
+178|Grip gauche
+179|Grip droit
+180|Gâchette gauche (LT)
+181|Gâchette droite (RT)
+182|Stick gauche (L3)
+183|Stick droit (R3)
+184|Bouton Menu (court)
+185|Croix haut
+186|Croix bas
+187|Croix gauche
+188|Croix droite
+189|Aucun
+190|Stick gauche haut
+191|Stick gauche bas
+192|Stick gauche à gauche
+193|Stick gauche à droite
+194|Stick droit haut
+195|Stick droit bas
+196|Stick droit à gauche
+197|Stick droit à droite
+198|Bouger la souris
+199|Clic gauche
+200|Clic droit
+201|Clic molette
+202|Souris précédent
+203|Souris suivant
+204|Molette haut
+205|Molette bas
+206|Espace
+207|Entrée
+208|Échap
+210|Retour arrière
+211|Maj gauche
+212|Maj droite
+213|Ctrl gauche
+214|Ctrl droite
+215|Alt
+216|Alt Gr
+217|Verr. Maj
+218|Inser
+219|Suppr
+220|Origine
+221|Fin
+222|Page préc.
+223|Page suiv.
+224|Flèche haut
+225|Flèche bas
+226|Flèche gauche
+227|Flèche droite
+228|Impr. écran
+229|Arrêt défil.
+231|Vue recentrée
+232|Recalibrage : fais quelques pas en maintenant le stick gauche vers l'avant. La visée est mesurée après la fermeture du menu.
+233|Sûr ? Appuie à nouveau.
+234|Réglages par défaut rétablis
+235|Quitter ? Appuie à nouveau. La progression non sauvegardée est perdue.
+236|Cette combinaison appartenait à « {0} », elle y est maintenant vide.
+237|Personnage, déplacement, visée
+238|{0} par œil
+239|(gauche)
+240|(droite)
+241|Le jeu ne s'est pas fermé. Appuie à nouveau pour forcer.
+242|Bouton de souris : sélectionner     Molette : défiler     Origine / clic droit : fermer     Glisser la barre de titre : déplacer
+243|Gâchette / A : sélectionner     Sticks : défiler     B : fermer     RGrip / LGrip : déplacer     LStick + RStick (0,5 s) / Origine : ouvrir / fermer
+244|Uni2VR ne détecte actuellement ni arme ni bras. Sors une arme en jeu et vise brièvement de haut en bas.
+245|Actif dans le jeu, en attente du casque
+246|Casque déconnecté, en attente
+247|Actuellement à la souris : le mappage clavier remplace la manette.
+248|Actuellement à la souris : le jeu n'a pas encore demandé de manette.
+249|Actuellement à la souris : le stick droit ne tourne pas la caméra de ce jeu, ou trop lentement.
+250|Actuellement au stick droit.
+251|Uni2VR est déjà lancé.
+252|Passer en VR automatiquement
+253|Dossier des profils
+254|Aide
+255|Profils
+256|Tous les jeux (par défaut)
+257|Jeu
+258|Jouable
+259|Modifié
+260|Lancer en VR
+261|Importer
+262|Exporter
+263|Supprimer
+264|Ouvrir
+265|Fichier log
+266|Développeur
+267|Appliquer à tous les jeux
+268|Recherche des jeux en cours...
+269|Quitter {0} ? La progression non sauvegardée est perdue.
+270|{0} ne répond pas. Forcer la fermeture ?
+271|Impossible de fermer le jeu :
+272|Prêt
+273|Choisis un profil de jeu et appuie sur « Démarrer en VR », ou lance-le normalement depuis ton launcher. Uni2VR détecte le démarrage et le passe en VR. Le casque doit déjà être connecté.
+274|tourne sur la même carte graphique que le casque
+275|Le jeu tourne sur une autre carte graphique que le casque. Branche l'écran sur la carte graphique qui alimente le casque et relance le jeu.
+276|soit chargé dès le début (Direct3D 9)
+277|Le jeu signale lui-même une erreur au démarrage.
+278|Le jeu ne démarre pas.
+279|tourne avec sa propre API graphique, car il ne démarre pas avec Direct3D 11
+280|Chargement...
+281|Réglages en jeu : maintiens les deux sticks enfoncés 0,5 seconde.
+282|Ce jeu ne propose ni Direct3D 11 ni Direct3D 9. Uni2VR ne peut pas l'afficher.
+283|Réessayer
+284|Le jeu a une protection anti-triche. Uni2VR reste à l'écart pour que ton compte ne soit pas banni.
+285|Le jeu est un programme IL2CPP 32 bits. Uni2VR ne le prend pas en charge.
+286|Le jeu semble avoir sa propre prise en charge VR, Uni2VR ne le prend donc pas en charge de lui-même.
+287|Prendre en charge quand même
+288|En cours, mais encore sans VR.
+289|Prendre en charge
+290|Choisis d'abord un jeu dans la liste, ou lance-le.
+291|Arrêter la note vocale
+292|Enregistrer une note vocale
+293|Aucun jeu choisi
+294|Clique d'abord sur un jeu dans la liste ci-dessous. S'il manque, lance-le une fois normalement et Uni2VR l'ajoute.
+295|Recherche du jeu dans les bibliothèques Steam...
+296|Le jeu n'est pas installé ou ne vient pas de Steam. Lance-le une fois toi-même pour que Uni2VR retienne son emplacement.
+297|Démarrage...
+298|Ce n'est pas un jeu Unity.
+299|Échec du démarrage :
+300|affiche une image adaptée à la VR
+301|Chargement de Uni2VR...
+302|Le jeu doit redémarrer une fois pour qu'il {0}. La progression non sauvegardée est perdue.
+303|Redémarrer le jeu
+304|Le jeu redémarre une fois pour qu'il {0}...
+305|Profil Uni2VR
+306|Importer des profils
+307|Le profil {0} existe déjà. L'écraser ?
+308|Exporter le profil (garder le nom du fichier)
+309|Supprimer le profil {0} ? Les réglages par défaut s'appliquent alors de nouveau au jeu.
+310|VR active ({0} par œil)
+311|Remettre tous les réglages de tous les jeux par défaut ? Les valeurs des profils individuels sont conservées.
+312|Supprimer toutes les valeurs propres à ce profil ? Les réglages pour tous les jeux s'appliquent alors.
+313|Langue de Uni2VR et du menu en jeu.
+314|Copie les valeurs de ce profil dans les réglages pour tous les jeux.
+315|Retour aux valeurs par défaut.
+316|Développeur : notes vocales par jeu
+317|Prise en charge auto
+318|Ancien rendu (Direct3D 9)
+319|Réglages pour tous les jeux
+320|Profil : {0}
+321|S'applique maintenant à tous les jeux sans valeur propre. Taille et décalages de l'arme, échelle du monde et type de caméra restent propres à ce profil.
+322|Supprimer la valeur propre à ce profil. Le réglage pour tous les jeux s'applique alors de nouveau.
+323|Retour à la valeur par défaut.
+324|en cours
+325|Impossible de fermer le jeu.
+326|Le dossier du jeu contient encore l'ancienne version de Uni2VR (version.dll et dossier Uni2VR). Supprime-les.
+327|Uni2VR ne peut pas extraire ses fichiers :
+328|L'injection prend trop de temps
+329|Pas d'accès au jeu. S'il tourne en administrateur, lance aussi Uni2VR ainsi.
+330|Le jeu n'a pas chargé Uni2VR (antivirus ?)
+331|Échec de l'injection, code
+332|Injection impossible (antivirus ?) :
+333|Aucun micro trouvé (erreur
+334|Impossible de démarrer le micro.
+335|Erreur : guvr_core.dll ne se charge pas
+336|Erreur : le runtime .NET ne démarre pas dans le jeu
+337|Erreur au démarrage dans le jeu, voir le journal
+338|Erreur : GUVR.Managed ne se charge pas
+339|Erreur : GUVR.Entry.Init manque
+340|Aucun runtime Mono trouvé
+341|Jeu IL2CPP 32 bits : non pris en charge
+342|Jeu IL2CPP aux fonctions masquées : non pris en charge
+343|Erreur : le runtime Mono ne correspond pas
+344|En attente de la fenêtre du jeu
+345|Erreur : échec du hook de fenêtre
+346|Démarrage de la VR dans le jeu
+347|Erreur : le jeu a épuisé toute la mémoire et a été fermé
+348|Réglages en jeu\nMaintiens les deux sticks enfoncés 0,5 seconde ou appuie sur Origine au clavier : le menu apparaît alors aussi sur l'écran et s'utilise à la souris. Tout s'applique aussitôt et est sauvegardé par jeu. Les changements dans cette fenêtre s'appliquent aussi au jeu en cours.\n\nClavier en jeu\nOrigine = menu\nFin = recentrer\nPage préc., Page suiv. = échelle du monde\n\nManettes Touch\nSticks, gâchettes, A/B/X/Y comme une manette Xbox, grips = LB/RB\nBouton Menu court = Start\n\nDans les menus : la manette de la main dominante est la souris, gâchette = clic, B Xbox = retour (X sur la manette), ferme aussi inventaire et carte\n\nÀ la première personne : la main dominante vise, gâchette droite/gauche = tirer/viser, le stick droit tourne\n\nÀ la troisième personne : maintiens la gâchette gauche, la main vise alors
+349|utilise Direct3D 11

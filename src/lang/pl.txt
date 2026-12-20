@@ -144,174 +144,176 @@
 150|Martwa strefa prawego drążka
 151|Naciśnij oba przyciski razem. Jeśli jeden jest ustawiony na –, wystarczy drugi. Nazwy: kontroler Touch.
 152|Kontroler krótko wibruje po przełączeniu. Gra nie otrzymuje tych przycisków.
-153|Wyśrodkuj
-154|Resetuje kierunek widoku i pozycję.
-155|Ponowna kalibracja
-156|Ponownie wyszukuje postać, uczy się chodzenia i mierzy celowanie. Po zmianie sterowania lub czułości myszy albo gdy First Person View jest na złej postaci.
-157|Wyjdź z gry
-158|Niezapisany postęp zostanie utracony.
-159|System
-160|Gra zawsze na wierzchu
-161|Przywraca okno gry na wierzch, gdy inne okno przejmie fokus. Dla gier, które przyjmują sterowanie tylko na pierwszym planie.
-162|Zamroź grę
-163|Wstrzymuje grę, gdy to menu jest otwarte. Wyłącz w grach online.
-164|Przywróć domyślne
-165|Odrzuca wszystkie ustawienia menu dla tej gry.
-166|Rozmycie ruchu
-167|Głębia ostrości
-168|Rozmycie w menu
-169|Ziarno filmowe
-170|Aberracja chromatyczna
-171|Winieta
-172|Zniekształcenie obiektywu
-173|TAA gry
-174|Odbicia w przestrzeni ekranu (SSR)
-175|Zabrudzenia obiektywu
-176|Lewy grip
-177|Prawy grip
-178|Lewy spust (LT)
-179|Prawy spust (RT)
-180|Lewy drążek (L3)
-181|Prawy drążek (R3)
-182|Przycisk Menu (krótko)
-183|D-pad w górę
-184|D-pad w dół
-185|D-pad w lewo
-186|D-pad w prawo
-187|Brak
-188|Lewy drążek w górę
-189|Lewy drążek w dół
-190|Lewy drążek w lewo
-191|Lewy drążek w prawo
-192|Prawy drążek w górę
-193|Prawy drążek w dół
-194|Prawy drążek w lewo
-195|Prawy drążek w prawo
-196|Ruch myszy
-197|Lewy przycisk myszy
-198|Prawy przycisk myszy
-199|Środkowy przycisk myszy
-200|Mysz wstecz
-201|Mysz dalej
-202|Kółko w górę
-203|Kółko w dół
-204|Spacja
-229|Widok wyśrodkowany
-230|Kalibracja: zrób kilka kroków z lewym drążkiem wychylonym do przodu. Celowanie zostanie zmierzone po zamknięciu menu.
-231|Na pewno? Naciśnij ponownie.
-232|Przywrócono ustawienia domyślne
-233|Wyjść? Naciśnij ponownie. Niezapisany postęp zostanie utracony.
-234|Ta kombinacja należała do „{0}”, tam jest teraz pusta.
-235|Postać, ruch, celowanie
-236|{0} na oko
-237|(lewy)
-238|(prawy)
-239|Gra się nie zamknęła. Naciśnij ponownie, aby wymusić.
-240|Przycisk myszy: wybierz     Kółko: przewijaj     Home / prawy przycisk: zamknij     Przeciągnij pasek tytułu: przesuń
-241|Spust / A: wybierz     Drążki: przewijaj     B: zamknij     RGrip / LGrip: przesuń     LStick + RStick (0,5 s) / Home: otwórz / zamknij
-242|Uni2VR nie wykrywa teraz broni ani ramion. Wyjmij broń w grze i krótko poceluj w górę i w dół.
-243|Aktywne w grze, czekam na gogle
-244|Gogle odłączone, czekam
-245|Obecnie myszą: mapowanie klawiatury zastępuje gamepad.
-246|Teraz myszą: gra jeszcze nie zapytała o pada.
-247|Teraz myszą: prawy drążek nie obraca kamery tej gry lub robi to zbyt wolno.
-248|Teraz prawym drążkiem.
-249|Uni2VR już działa.
-250|Automatycznie w VR
-251|Folder profili
-252|Pomoc
-253|Profile
-254|Wszystkie gry (domyślne)
-255|Gra
-256|Grywalność
-257|Zmieniono
-258|Uruchom w VR
-259|Importuj
-260|Eksportuj
-261|Usuń
-262|Otwórz
-263|Plik logu
-264|Twórca
-265|Zastosuj do wszystkich gier
-266|Szukam uruchomionych gier...
-267|Wyjść z {0}? Niezapisany postęp zostanie utracony.
-268|{0} nie odpowiada. Wymusić zamknięcie?
-269|Nie można zamknąć gry:
-270|Gotowe
-271|Wybierz profil gry i naciśnij „Uruchom w VR” albo uruchom grę normalnie przez swój launcher. Uni2VR wykrywa start i przełącza grę na VR. Gogle powinny być już podłączone.
-272|działała na tej samej karcie graficznej co gogle
-273|Gra działa na innej karcie graficznej niż gogle. Podłącz monitor do karty graficznej, która zasila gogle, i uruchom grę ponownie.
-274|była ładowana od początku (Direct3D 9)
-275|Gra sama zgłasza błąd przy uruchamianiu.
-276|Gra się nie uruchamia.
-277|działała z własnym API graficznym, bo z Direct3D 11 się nie uruchamia
-278|Ładowanie...
-279|Ustawienia w grze: przytrzymaj oba drążki przez 0,5 sekundy.
-280|Ta gra nie oferuje ani Direct3D 11, ani Direct3D 9. Uni2VR nie może jej wyświetlić.
-281|Spróbuj ponownie
-282|Gra ma ochronę anti-cheat. Uni2VR trzyma się z daleka, żeby twoje konto nie zostało zbanowane.
-283|Gra jest 32-bitowym programem IL2CPP. Uni2VR tego nie obsługuje.
-284|Gra wydaje się mieć własną obsługę VR, więc Uni2VR nie przejmuje jej sam.
-285|Przejmij mimo to
-286|Działa, ale jeszcze bez VR.
-287|Przejmij teraz
-288|Najpierw wybierz grę z listy lub ją uruchom.
-289|Zatrzymaj notatkę głosową
-290|Nagraj notatkę głosową
-291|Nie wybrano gry
-292|Najpierw kliknij grę na liście poniżej. Jeśli jej brak, uruchom ją raz normalnie, a Uni2VR ją doda.
-293|Szukam gry w bibliotekach Steam...
-294|Gra nie jest zainstalowana lub nie pochodzi ze Steam. Uruchom ją raz sam, aby Uni2VR zapamiętał, gdzie jest.
-295|Uruchamianie...
-296|To nie jest gra Unity.
-297|Uruchomienie nie powiodło się:
-298|rysowała obraz odpowiedni dla VR
-299|Ładowanie Uni2VR...
-300|Gra musi raz się zrestartować, aby {0}. Niezapisany postęp zostanie utracony.
-301|Uruchom grę ponownie
-302|Gra raz się restartuje, aby {0}...
-303|Profil Uni2VR
-304|Importuj profile
-305|Profil {0} już istnieje. Nadpisać?
-306|Eksportuj profil (nie zmieniaj nazwy pliku)
-307|Usunąć profil {0}? Dla gry znów będą obowiązywać ustawienia domyślne.
-308|VR aktywne ({0} na oko)
-309|Przywrócić domyślne wszystkie ustawienia wszystkich gier? Wartości w pojedynczych profilach zostaną.
-310|Usunąć wszystkie własne wartości tego profilu? Wtedy obowiązują ustawienia dla wszystkich gier.
-311|Język Uni2VR i menu w grze.
-312|Kopiuje wartości tego profilu do ustawień wszystkich gier.
-313|Powrót do wartości domyślnych.
-314|Deweloper: notatki głosowe dla każdej gry
-315|Automatyczne przejmowanie
-316|Starsza grafika (Direct3D 9)
-317|Ustawienia dla wszystkich gier
-318|Profil: {0}
-319|Teraz obowiązuje dla wszystkich gier bez własnej wartości. Rozmiar i przesunięcia broni, skala świata i typ kamery zostają tylko w tym profilu.
-320|Usuń własną wartość tego profilu. Wtedy znów obowiązuje ustawienie dla wszystkich gier.
-321|Powrót do wartości domyślnej.
-322|działa
-323|Nie można zamknąć gry.
-324|W folderze gry nadal jest stara wersja Uni2VR (version.dll i folder Uni2VR). Usuń je.
-325|Uni2VR nie może rozpakować swoich plików:
-326|Wstrzykiwanie trwa zbyt długo
-327|Brak dostępu do gry. Jeśli działa jako administrator, uruchom tak również Uni2VR.
-328|Gra nie załadowała Uni2VR (antywirus?)
-329|Wstrzykiwanie nie powiodło się, kod
-330|Wstrzykiwanie niemożliwe (antywirus?):
-331|Nie znaleziono mikrofonu (błąd
-332|Nie można uruchomić mikrofonu.
-333|Błąd: guvr_core.dll się nie ładuje
-334|Błąd: środowisko .NET nie uruchamia się w grze
-335|Błąd przy uruchamianiu w grze, zobacz log
-336|Błąd: GUVR.Managed się nie ładuje
-337|Błąd: brak GUVR.Entry.Init
-338|Nie znaleziono środowiska Mono
-339|32-bitowa gra IL2CPP: nieobsługiwana
-340|Gra IL2CPP z ukrytymi funkcjami: nieobsługiwana
-341|Błąd: środowisko Mono nie pasuje
-342|Czekam na okno gry
-343|Błąd: hook okna nie powiódł się
-344|Uruchamiam VR w grze
-345|Błąd: gra zużyła całą pamięć i została zamknięta
-346|Ustawienia w grze\nPrzytrzymaj oba drążki przez 0,5 sekundy lub naciśnij Home na klawiaturze: menu pojawi się też na monitorze i działa z myszą. Wszystko działa od razu i jest zapisywane dla każdej gry. Zmiany w tym oknie działają też w uruchomionej grze.\n\nKlawiatura w grze\nHome = menu\nEnd = wyśrodkuj\nPage Up, Page Down = skala świata\n\nKontrolery Touch\nDrążki, spusty, A/B/X/Y jak pad Xbox, gripy = LB/RB\nPrzycisk Menu krótko = Start\n\nW menu: kontroler dominującej ręki jest myszą, spust = klik, B Xbox = wstecz (X na kontrolerze), zamyka też ekwipunek i mapę\n\nW pierwszej osobie: dominująca ręka celuje, prawy/lewy spust = strzał/celowanie, prawy drążek obraca\n\nW trzeciej osobie: przytrzymaj lewy spust, wtedy celuje ręka
-347|używała Direct3D 11
+153|Przyciski pada: gra otrzymuje przycisk, dopóki kombinacja jest przytrzymana.
+154|Przytrzymane razem: gra otrzymuje ten przycisk pada zamiast obu przycisków.
+155|Wyśrodkuj
+156|Resetuje kierunek widoku i pozycję.
+157|Ponowna kalibracja
+158|Ponownie wyszukuje postać, uczy się chodzenia i mierzy celowanie. Po zmianie sterowania lub czułości myszy albo gdy First Person View jest na złej postaci.
+159|Wyjdź z gry
+160|Niezapisany postęp zostanie utracony.
+161|System
+162|Gra zawsze na wierzchu
+163|Przywraca okno gry na wierzch, gdy inne okno przejmie fokus. Dla gier, które przyjmują sterowanie tylko na pierwszym planie.
+164|Zamroź grę
+165|Wstrzymuje grę, gdy to menu jest otwarte. Wyłącz w grach online.
+166|Przywróć domyślne
+167|Odrzuca wszystkie ustawienia menu dla tej gry.
+168|Rozmycie ruchu
+169|Głębia ostrości
+170|Rozmycie w menu
+171|Ziarno filmowe
+172|Aberracja chromatyczna
+173|Winieta
+174|Zniekształcenie obiektywu
+175|TAA gry
+176|Odbicia w przestrzeni ekranu (SSR)
+177|Zabrudzenia obiektywu
+178|Lewy grip
+179|Prawy grip
+180|Lewy spust (LT)
+181|Prawy spust (RT)
+182|Lewy drążek (L3)
+183|Prawy drążek (R3)
+184|Przycisk Menu (krótko)
+185|D-pad w górę
+186|D-pad w dół
+187|D-pad w lewo
+188|D-pad w prawo
+189|Brak
+190|Lewy drążek w górę
+191|Lewy drążek w dół
+192|Lewy drążek w lewo
+193|Lewy drążek w prawo
+194|Prawy drążek w górę
+195|Prawy drążek w dół
+196|Prawy drążek w lewo
+197|Prawy drążek w prawo
+198|Ruch myszy
+199|Lewy przycisk myszy
+200|Prawy przycisk myszy
+201|Środkowy przycisk myszy
+202|Mysz wstecz
+203|Mysz dalej
+204|Kółko w górę
+205|Kółko w dół
+206|Spacja
+231|Widok wyśrodkowany
+232|Kalibracja: zrób kilka kroków z lewym drążkiem wychylonym do przodu. Celowanie zostanie zmierzone po zamknięciu menu.
+233|Na pewno? Naciśnij ponownie.
+234|Przywrócono ustawienia domyślne
+235|Wyjść? Naciśnij ponownie. Niezapisany postęp zostanie utracony.
+236|Ta kombinacja należała do „{0}”, tam jest teraz pusta.
+237|Postać, ruch, celowanie
+238|{0} na oko
+239|(lewy)
+240|(prawy)
+241|Gra się nie zamknęła. Naciśnij ponownie, aby wymusić.
+242|Przycisk myszy: wybierz     Kółko: przewijaj     Home / prawy przycisk: zamknij     Przeciągnij pasek tytułu: przesuń
+243|Spust / A: wybierz     Drążki: przewijaj     B: zamknij     RGrip / LGrip: przesuń     LStick + RStick (0,5 s) / Home: otwórz / zamknij
+244|Uni2VR nie wykrywa teraz broni ani ramion. Wyjmij broń w grze i krótko poceluj w górę i w dół.
+245|Aktywne w grze, czekam na gogle
+246|Gogle odłączone, czekam
+247|Obecnie myszą: mapowanie klawiatury zastępuje gamepad.
+248|Teraz myszą: gra jeszcze nie zapytała o pada.
+249|Teraz myszą: prawy drążek nie obraca kamery tej gry lub robi to zbyt wolno.
+250|Teraz prawym drążkiem.
+251|Uni2VR już działa.
+252|Automatycznie w VR
+253|Folder profili
+254|Pomoc
+255|Profile
+256|Wszystkie gry (domyślne)
+257|Gra
+258|Grywalność
+259|Zmieniono
+260|Uruchom w VR
+261|Importuj
+262|Eksportuj
+263|Usuń
+264|Otwórz
+265|Plik logu
+266|Twórca
+267|Zastosuj do wszystkich gier
+268|Szukam uruchomionych gier...
+269|Wyjść z {0}? Niezapisany postęp zostanie utracony.
+270|{0} nie odpowiada. Wymusić zamknięcie?
+271|Nie można zamknąć gry:
+272|Gotowe
+273|Wybierz profil gry i naciśnij „Uruchom w VR” albo uruchom grę normalnie przez swój launcher. Uni2VR wykrywa start i przełącza grę na VR. Gogle powinny być już podłączone.
+274|działała na tej samej karcie graficznej co gogle
+275|Gra działa na innej karcie graficznej niż gogle. Podłącz monitor do karty graficznej, która zasila gogle, i uruchom grę ponownie.
+276|była ładowana od początku (Direct3D 9)
+277|Gra sama zgłasza błąd przy uruchamianiu.
+278|Gra się nie uruchamia.
+279|działała z własnym API graficznym, bo z Direct3D 11 się nie uruchamia
+280|Ładowanie...
+281|Ustawienia w grze: przytrzymaj oba drążki przez 0,5 sekundy.
+282|Ta gra nie oferuje ani Direct3D 11, ani Direct3D 9. Uni2VR nie może jej wyświetlić.
+283|Spróbuj ponownie
+284|Gra ma ochronę anti-cheat. Uni2VR trzyma się z daleka, żeby twoje konto nie zostało zbanowane.
+285|Gra jest 32-bitowym programem IL2CPP. Uni2VR tego nie obsługuje.
+286|Gra wydaje się mieć własną obsługę VR, więc Uni2VR nie przejmuje jej sam.
+287|Przejmij mimo to
+288|Działa, ale jeszcze bez VR.
+289|Przejmij teraz
+290|Najpierw wybierz grę z listy lub ją uruchom.
+291|Zatrzymaj notatkę głosową
+292|Nagraj notatkę głosową
+293|Nie wybrano gry
+294|Najpierw kliknij grę na liście poniżej. Jeśli jej brak, uruchom ją raz normalnie, a Uni2VR ją doda.
+295|Szukam gry w bibliotekach Steam...
+296|Gra nie jest zainstalowana lub nie pochodzi ze Steam. Uruchom ją raz sam, aby Uni2VR zapamiętał, gdzie jest.
+297|Uruchamianie...
+298|To nie jest gra Unity.
+299|Uruchomienie nie powiodło się:
+300|rysowała obraz odpowiedni dla VR
+301|Ładowanie Uni2VR...
+302|Gra musi raz się zrestartować, aby {0}. Niezapisany postęp zostanie utracony.
+303|Uruchom grę ponownie
+304|Gra raz się restartuje, aby {0}...
+305|Profil Uni2VR
+306|Importuj profile
+307|Profil {0} już istnieje. Nadpisać?
+308|Eksportuj profil (nie zmieniaj nazwy pliku)
+309|Usunąć profil {0}? Dla gry znów będą obowiązywać ustawienia domyślne.
+310|VR aktywne ({0} na oko)
+311|Przywrócić domyślne wszystkie ustawienia wszystkich gier? Wartości w pojedynczych profilach zostaną.
+312|Usunąć wszystkie własne wartości tego profilu? Wtedy obowiązują ustawienia dla wszystkich gier.
+313|Język Uni2VR i menu w grze.
+314|Kopiuje wartości tego profilu do ustawień wszystkich gier.
+315|Powrót do wartości domyślnych.
+316|Deweloper: notatki głosowe dla każdej gry
+317|Automatyczne przejmowanie
+318|Starsza grafika (Direct3D 9)
+319|Ustawienia dla wszystkich gier
+320|Profil: {0}
+321|Teraz obowiązuje dla wszystkich gier bez własnej wartości. Rozmiar i przesunięcia broni, skala świata i typ kamery zostają tylko w tym profilu.
+322|Usuń własną wartość tego profilu. Wtedy znów obowiązuje ustawienie dla wszystkich gier.
+323|Powrót do wartości domyślnej.
+324|działa
+325|Nie można zamknąć gry.
+326|W folderze gry nadal jest stara wersja Uni2VR (version.dll i folder Uni2VR). Usuń je.
+327|Uni2VR nie może rozpakować swoich plików:
+328|Wstrzykiwanie trwa zbyt długo
+329|Brak dostępu do gry. Jeśli działa jako administrator, uruchom tak również Uni2VR.
+330|Gra nie załadowała Uni2VR (antywirus?)
+331|Wstrzykiwanie nie powiodło się, kod
+332|Wstrzykiwanie niemożliwe (antywirus?):
+333|Nie znaleziono mikrofonu (błąd
+334|Nie można uruchomić mikrofonu.
+335|Błąd: guvr_core.dll się nie ładuje
+336|Błąd: środowisko .NET nie uruchamia się w grze
+337|Błąd przy uruchamianiu w grze, zobacz log
+338|Błąd: GUVR.Managed się nie ładuje
+339|Błąd: brak GUVR.Entry.Init
+340|Nie znaleziono środowiska Mono
+341|32-bitowa gra IL2CPP: nieobsługiwana
+342|Gra IL2CPP z ukrytymi funkcjami: nieobsługiwana
+343|Błąd: środowisko Mono nie pasuje
+344|Czekam na okno gry
+345|Błąd: hook okna nie powiódł się
+346|Uruchamiam VR w grze
+347|Błąd: gra zużyła całą pamięć i została zamknięta
+348|Ustawienia w grze\nPrzytrzymaj oba drążki przez 0,5 sekundy lub naciśnij Home na klawiaturze: menu pojawi się też na monitorze i działa z myszą. Wszystko działa od razu i jest zapisywane dla każdej gry. Zmiany w tym oknie działają też w uruchomionej grze.\n\nKlawiatura w grze\nHome = menu\nEnd = wyśrodkuj\nPage Up, Page Down = skala świata\n\nKontrolery Touch\nDrążki, spusty, A/B/X/Y jak pad Xbox, gripy = LB/RB\nPrzycisk Menu krótko = Start\n\nW menu: kontroler dominującej ręki jest myszą, spust = klik, B Xbox = wstecz (X na kontrolerze), zamyka też ekwipunek i mapę\n\nW pierwszej osobie: dominująca ręka celuje, prawy/lewy spust = strzał/celowanie, prawy drążek obraca\n\nW trzeciej osobie: przytrzymaj lewy spust, wtedy celuje ręka
+349|używała Direct3D 11

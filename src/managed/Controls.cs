@@ -58,7 +58,7 @@ namespace GUVR
             {
                 float x = ph[i]; if (x <= 0 || (pointer && (i == Bind.PRT || i == Bind.PRG))) continue; string to = Bind.PadFor(i); if (to == "LT") lt = Mathf.Max(lt, x); else if (to == "RT") rt = Mathf.Max(rt, x); else if (x > (i == Bind.PLG || i == Bind.PRG ? .6f : .5f)) b |= Bind.Bit(to);
             }
-            return b;
+            b |= comboBits; lt = Mathf.Max(lt, comboLT); rt = Mathf.Max(rt, comboRT); return b;
         }
 
         // ---- DPad as in UEVR: the thumb lies on the rest of a controller, or a controller is held beside the head, and a stick gives the direction ----
@@ -78,16 +78,30 @@ namespace GUVR
         // ---- important options on a button, or two together ----
         readonly bool[] comboWas = new bool[Bind.Switch.Length]; readonly List<int> comboEat = new List<int>(); string[][] switches;
         bool Held(string s, out int at) { float sign; at = Bind.ComboAt(s, out sign); return at >= 0 && v[at] * sign > (at % 24 > 16 && at % 24 < 19 ? .6f : .55f); }
+        // Gamepad buttons by combination, as in the UEVR Custom Combo Mapper: held while both buttons are held
+        readonly bool[] padWas = new bool[32]; int comboBits; float comboLT, comboRT;
+        void PadCombos()
+        {
+            for (int pass = 0; pass < 2; pass++) for (int i = 1; i < Bind.Pad.Length; i++)
+            {
+                string code = Bind.Pad[i].Split('|')[0], a = Cfg.S("ComboPad" + code, "none"), b = Cfg.S("ComboPad" + code + "2", "none"); bool two = a != "none" && b != "none"; if (two != (pass == 0)) continue; if (a == "none") { a = b; b = "none"; } if (a == "none") { padWas[i] = false; continue; }
+                int n, m = -1; bool on = Held(a, out n) && (!two || Held(b, out m)); if (on && !padWas[i] && (comboEat.Contains(n) || (two && comboEat.Contains(m)))) on = false; if (on && !padWas[i]) Native.guvr_log("combo: gamepad " + code); padWas[i] = on; if (!on) continue;
+                if (!comboEat.Contains(n)) comboEat.Add(n); if (two && !comboEat.Contains(m)) comboEat.Add(m);
+                if (code == "LT") comboLT = 1; else if (code == "RT") comboRT = 1; else comboBits |= Bind.Bit(code);
+            }
+        }
         void Combos()
         {
+            comboBits = 0; comboLT = comboRT = 0;
             for (int i = comboEat.Count - 1; i >= 0; i--) if (Mathf.Abs(v[comboEat[i]]) < .3f) comboEat.RemoveAt(i);
-            if (!Cfg.B("Switcher", false)) { foreach (int i in comboEat) v[i] = 0; return; }
+            if (!Cfg.B("Switcher", false)) { for (int i = 0; i < padWas.Length; i++) padWas[i] = false; foreach (int i in comboEat) v[i] = 0; return; }
             if (switches == null) { switches = new string[Bind.Switch.Length][]; for (int i = 0; i < switches.Length; i++) { string[] p = Bind.Switch[i].Split('|'); switches[i] = new[] { p[0], p[1], p[2], "Combo" + p[0], "Combo" + p[0] + "2" }; } }
             for (int pass = 0; pass < 2; pass++) for (int i = 0; i < switches.Length; i++)
             {
                 string a = Cfg.S(switches[i][3], "none"), b = Cfg.S(switches[i][4], "none"); bool two = a != "none" && b != "none"; if (two != (pass == 0)) continue; if (a == "none") { a = b; b = "none"; } if (a == "none") { comboWas[i] = false; continue; }
                 int n, m = -1; bool on = Held(a, out n) && (!two || Held(b, out m)); if (on && !comboWas[i] && !comboEat.Contains(n) && !(two && comboEat.Contains(m))) { Switch(switches[i]); comboEat.Add(n); if (two) comboEat.Add(m); } comboWas[i] = on;
             }
+            PadCombos();
             foreach (int i in comboEat) v[i] = 0;
         }
         void Switch(string[] o)
@@ -136,7 +150,7 @@ namespace GUVR
             Native.guvr_input(v); bool seen = R(0) > .5f; if (seen) { handSeen = Time.unscaledTime; aimPos = Pos(v, 25); aimRot = Rot(v, 28); } handValid = seen || Time.unscaledTime - handSeen < 1; /* a hand out of sight for a moment is still there */
             bool any = handValid || L(0) > 0.5f; if (!any) { steady = rayOn = false; Release(); Native.guvr_pad(unplugged ? 0 : 1, 0, 0, 0, 0, 0, 0, 0); /* the gamepad stays plugged in: games that look only once would never see it, others pause when it goes */ if (menu.open) { menu.Update(v, dt); return; } if (!hasView && haveWorld) { viewYaw = Rig.Yaw(camRot); hasView = true; } FollowGame(camRot); return; }
 
-            NeedFocus(); padKnown = PadKnown(dt); rayOn = false; Chord(); if (!menu.open) Combos(); Aiming = L(15) > .3f; Walking = new Vector2(L(17), L(18)).magnitude > .3f; int plug = unplugged ? 0 : 1; if (menu.open) { cursorOn = false; Native.guvr_pad(plug, 0, 0, 0, 0, 0, 0, 0); menu.Update(v, dt); return; }
+            NeedFocus(); padKnown = PadKnown(dt); rayOn = false; Chord(); if (!menu.open) Combos(); else { comboBits = 0; comboLT = comboRT = 0; } Aiming = L(15) > .3f; Walking = new Vector2(L(17), L(18)).magnitude > .3f; int plug = unplugged ? 0 : 1; if (menu.open) { cursorOn = false; Native.guvr_pad(plug, 0, 0, 0, 0, 0, 0, 0); menu.Update(v, dt); return; }
             AutoCursor(haveWorld, camRot, dt);
             string ptr = Cfg.S("Pointer", "auto").ToLower(); bool real = !haveWorld || Time.timeScale == 0f || ((Mouse.Visible || cursorGame) && !Mouse.Locked) || UiProbe.menu || rig.GameCursor; bool menuOpen = ptr == "always" || (ptr != "off" && MenuNow(real, haveWorld));
             string view = Cfg.S("View", "auto").ToLower(); bool fp = view == "first" || (view != "third" && firstPerson);
