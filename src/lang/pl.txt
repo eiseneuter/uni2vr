@@ -1,0 +1,317 @@
+1|Ekran / Widok
+2|Ekran
+3|Skala rozdzielczości
+4|Powyżej 100 %: renderuje większy obraz i czysto go zmniejsza. Duże obciążenie GPU.
+5|Dynamiczna rozdzielczość
+6|Obniża rozdzielczość, gdy GPU nie utrzymuje częstotliwości gogli, potem znów ją podnosi.
+7|Pokaż FPS
+8|Mały zielony licznik klatek w lewym górnym rogu.
+10|SMAA: ostre i szybkie. SMAA Temporal: Uni2VR dodatkowo łączy ostatnie klatki z SMAA, usuwa migotanie na schodach, płotach i liściach, nieco bardziej miękkie. To nie jest TAA gry (zob. Efekty). SMAA Temporal Sharp: łączy mniej klatek i mocniej wyostrza. Supersampling: czyste i ostre, ponad dwukrotne obciążenie GPU.
+11|Wył.
+15|Ostrość
+16|Filtr wyostrzający krawędzie i tekstury.
+17|Widok
+19|Gry z widokiem z trzeciej osoby w pierwszej osobie: kamera jest w głowie postaci, głowa zostaje ukryta.
+20|Przesunięcie wysokości oczu
+21|Tylko z First Person View.
+22|Przesunięcie głębokości oczu
+23|Przesuń do przodu, jeśli przeszkadza szyja lub kołnierz.
+24|Przesunięcie kamery w bok
+25|Przesuwa widok w bok względem kamery gry.
+26|Przesunięcie kamery w pionie
+27|Przesuwa widok w górę lub w dół względem kamery gry.
+28|Przesunięcie kamery w głąb
+29|Przesuwa widok do przodu lub do tyłu względem kamery gry.
+30|Promień celowania
+31|Niebieski promień z kontrolera, gdy wskazuje menu.
+32|Skala świata
+33|Wyżej: świat wydaje się mniejszy, a efekt 3D silniejszy. Zmiana wyłącza automatyczną skalę świata.
+34|Automatyczna skala świata
+35|Pierwsza osoba: mierzy wysokość oczu w grze i koryguje zbyt duże lub małe światy.
+36|Blokuj horyzont
+37|Gra nie może już przechylać ani pochylać widoku.
+39|Pierwsza osoba: kołysanie kamery podczas chodzenia. W VR zalecane wył.
+40|Wł.
+41|Pokaż HUD
+42|Menu zawsze pozostają widoczne.
+43|HUD podąża za wzrokiem
+44|Wł.: HUD porusza się z głową bez opóźnienia. Wył.: zostaje w pomieszczeniu. Pozycja z gry: w rozmiarze i miejscu, w którym rysuje go gra, aby znaczniki leżały dokładnie na obiektach w świecie.
+45|Pozycja z gry
+46|Zakrzywienie
+47|Zagina panel HUD wokół ciebie. Przy 70 % każdy punkt jest w tej samej odległości.
+48|Rozmiar
+49|Rozmiar panelu HUD.
+50|Wysokość
+51|Środek panelu HUD nad poziomem oczu.
+52|Odległość
+53|Odległość panelu HUD.
+54|Efekty
+55|W VR zalecane wył. Wł.: obowiązuje ustawienie gry.
+56|Drganie kamery
+57|Wył.: silne wstrząsy kamery (zderzenia, eksplozje, trzęsienia ziemi) są wygładzane. W VR powodują podwójny obraz.
+58|Nakładki ekranu
+59|Przyciemnienia, maski i ramki, które gra kładzie na cały ekran, w HUD lub jako efekt kamery.
+60|Domyślne gry
+61|Broń
+62|Broń w głównej ręce
+63|Wł.: broń podąża za dominującą ręką. Wył.: zostaje tam, gdzie pokazuje ją gra.
+64|Automatyczny rozmiar
+65|Koryguje broń i ramiona, które gra umieszcza przed kamerą maleńkie lub ogromne.
+66|Ukryj prawe ramię
+67|Także prawą dłoń. Model z obiema rękami w jednym znika tylko, gdy oba są włączone.
+68|Ukryj lewe ramię
+69|Ramiona gry zachowują własną pozę na broni. Po ukryciu kontroler sam trzyma broń.
+70|Rozmiar broni i rąk w dłoni. Zmiana wyłącza automatyczny rozmiar.
+71|Przesunięcie w pionie
+72|Przesuwa broń w dłoni.
+73|Przesunięcie boczne
+74|Przesunięcie w głąb
+75|Celownik
+76|Pokazuj
+77|Celownik znajduje się w świecie tam, gdzie trafi strzał.
+78|Zawsze
+79|Nigdy
+80|Podczas celowania (LT)
+81|Podczas chodzenia
+82|Podczas stania
+83|Kształt
+84|Kształt celownika w świecie.
+85|Pierścień + kropka
+86|Pierścień
+87|Kropka
+88|Krzyż
+89|Celownik gry
+90|Płaski celownik gry jest w VR w złym miejscu.
+91|Rozmiar celownika w świecie.
+92|Kolor
+93|Kolor celownika w świecie. Ciemna obwódka utrzymuje go widocznym na jasnym tle.
+94|Biały
+95|Zielony
+96|Czerwony
+97|Cyjan
+98|Żółty
+99|Magenta
+100|Sterowanie
+101|Dominująca ręka
+102|Zamienia oba kontrolery: celowanie, broń, spusty, A/B i X/Y, drążek ruchu i obrotu. Przycisk Menu zostaje na lewym kontrolerze.
+103|Prawa
+104|Lewa
+105|Celowanie
+106|Ręka: dominująca ręka celuje w grze i w menu. Głowa: w grze celujesz wzrokiem, menu nadal obsługuje ręka.
+107|Ręka
+108|Głowa
+109|Obrót
+110|Obrót prawym drążkiem.
+111|Skokowy
+112|Płynny
+113|Kąt obrotu
+114|Kąt na jeden skok.
+115|Prędkość obrotu
+116|Prędkość płynnego obrotu.
+117|Urządzenie wejściowe
+118|Co gra otrzymuje z przycisków kontrolera.
+119|Automatycznie
+120|Pad
+121|Klawiatura + mysz
+122|Typ gry
+123|Zmieniaj tylko, gdy Uni2VR źle rozpozna grę. Pierwsza osoba: prawy drążek obraca ciebie. Trzecia osoba: obraca kamerę wokół postaci.
+124|Pierwsza osoba
+125|Trzecia osoba
+126|Zamień X/B
+127|Jak w UEVR: B na kontrolerze to X na padzie Xbox, X to B.
+128|Razem tworzą D-pad. Podpórka kciuka: połóż na niej kciuk. Gest: trzymaj kontroler wybranego drążka obok głowy, na wysokości ucha.
+129|Lewa podpórka kciuka
+130|Prawa podpórka kciuka
+131|Gest
+132|Prawy drążek
+133|Lewy drążek
+134|Przypisz przyciski
+135|Każdy przycisk kontrolerów Touch może być dowolnym przyciskiem pada.
+136|Przypisanie klawiatury
+137|Kontrolery naciskają klawisze i ruszają myszą. Pad jest dla gry wyłączony. Tylko dla gier bez obsługi pada.
+138|Skróty
+139|Przełącza ważne opcje w grze bez otwierania tego menu.
+140|Po lewej: przycisk kontrolera Touch. Po prawej: co otrzymuje gra (nazwy Xbox).
+141|Przycisk pada, który otrzymuje gra.
+142|Wszystkie nazwy oznaczają fizyczne przyciski kontrolerów Touch. „Przypisz przyciski” nie działa tutaj.
+143|Klawisz lub przycisk myszy, który otrzymuje gra.
+144|„Ruch myszy” na prawym drążku obraca. Przy celowaniu ręką obraca widok jak zwykle.
+145|Prędkość myszy X
+146|Dla „Ruch myszy”.
+147|Prędkość myszy Y
+148|Martwa strefa lewego drążka
+149|Jak daleko trzeba wychylić drążek, zanim coś się stanie.
+150|Martwa strefa prawego drążka
+151|Naciśnij oba przyciski razem. Jeśli jeden jest ustawiony na –, wystarczy drugi. Nazwy: kontroler Touch.
+152|Kontroler krótko wibruje po przełączeniu. Gra nie otrzymuje tych przycisków.
+153|Wyśrodkuj
+154|Resetuje kierunek widoku i pozycję.
+155|Ponowna kalibracja
+156|Ponownie wyszukuje postać, uczy się chodzenia i mierzy celowanie. Po zmianie sterowania lub czułości myszy albo gdy First Person View jest na złej postaci.
+157|Wyjdź z gry
+158|Niezapisany postęp zostanie utracony.
+159|System
+160|Gra zawsze na wierzchu
+161|Przywraca okno gry na wierzch, gdy inne okno przejmie fokus. Dla gier, które przyjmują sterowanie tylko na pierwszym planie.
+162|Zamroź grę
+163|Wstrzymuje grę, gdy to menu jest otwarte. Wyłącz w grach online.
+164|Przywróć domyślne
+165|Odrzuca wszystkie ustawienia menu dla tej gry.
+166|Rozmycie ruchu
+167|Głębia ostrości
+168|Rozmycie w menu
+169|Ziarno filmowe
+170|Aberracja chromatyczna
+171|Winieta
+172|Zniekształcenie obiektywu
+173|TAA gry
+174|Odbicia w przestrzeni ekranu (SSR)
+175|Zabrudzenia obiektywu
+176|Lewy grip
+177|Prawy grip
+178|Lewy spust (LT)
+179|Prawy spust (RT)
+180|Lewy drążek (L3)
+181|Prawy drążek (R3)
+182|Przycisk Menu (krótko)
+183|D-pad w górę
+184|D-pad w dół
+185|D-pad w lewo
+186|D-pad w prawo
+187|Brak
+188|Lewy drążek w górę
+189|Lewy drążek w dół
+190|Lewy drążek w lewo
+191|Lewy drążek w prawo
+192|Prawy drążek w górę
+193|Prawy drążek w dół
+194|Prawy drążek w lewo
+195|Prawy drążek w prawo
+196|Ruch myszy
+197|Lewy przycisk myszy
+198|Prawy przycisk myszy
+199|Środkowy przycisk myszy
+200|Mysz wstecz
+201|Mysz dalej
+202|Kółko w górę
+203|Kółko w dół
+204|Spacja
+229|Widok wyśrodkowany
+230|Kalibracja: zrób kilka kroków z lewym drążkiem wychylonym do przodu. Celowanie zostanie zmierzone po zamknięciu menu.
+231|Na pewno? Naciśnij ponownie.
+232|Przywrócono ustawienia domyślne
+233|Wyjść? Naciśnij ponownie. Niezapisany postęp zostanie utracony.
+234|Ta kombinacja należała do „{0}”, tam jest teraz pusta.
+235|Postać, ruch, celowanie
+236|{0} na oko
+237|(lewy)
+238|(prawy)
+239|Gra się nie zamknęła. Naciśnij ponownie, aby wymusić.
+240|Przycisk myszy: wybierz     Kółko: przewijaj     Home / prawy przycisk: zamknij     Przeciągnij pasek tytułu: przesuń
+241|Spust / A: wybierz     Drążki: przewijaj     B: zamknij     RGrip / LGrip: przesuń     LStick + RStick (0,5 s) / Home: otwórz / zamknij
+242|Uni2VR nie wykrywa teraz broni ani ramion. Wyjmij broń w grze i krótko poceluj w górę i w dół.
+243|Aktywne w grze, czekam na gogle
+244|Gogle odłączone, czekam
+245|Obecnie myszą: mapowanie klawiatury zastępuje gamepad.
+246|Teraz myszą: gra jeszcze nie zapytała o pada.
+247|Teraz myszą: prawy drążek nie obraca kamery tej gry lub robi to zbyt wolno.
+248|Teraz prawym drążkiem.
+249|Uni2VR już działa.
+250|Automatycznie w VR
+251|Folder profili
+252|Pomoc
+253|Profile
+254|Wszystkie gry (domyślne)
+255|Gra
+256|Grywalność
+257|Zmieniono
+258|Uruchom w VR
+259|Importuj
+260|Eksportuj
+261|Usuń
+262|Otwórz
+263|Plik logu
+264|Twórca
+265|Zastosuj do wszystkich gier
+266|Szukam uruchomionych gier...
+267|Wyjść z {0}? Niezapisany postęp zostanie utracony.
+268|{0} nie odpowiada. Wymusić zamknięcie?
+269|Nie można zamknąć gry:
+270|Gotowe
+271|Wybierz profil gry i naciśnij „Uruchom w VR” albo uruchom grę normalnie przez swój launcher. Uni2VR wykrywa start i przełącza grę na VR. Gogle powinny być już podłączone.
+272|działała na tej samej karcie graficznej co gogle
+273|Gra działa na innej karcie graficznej niż gogle. Podłącz monitor do karty graficznej, która zasila gogle, i uruchom grę ponownie.
+274|była ładowana od początku (Direct3D 9)
+275|Gra sama zgłasza błąd przy uruchamianiu.
+276|Gra się nie uruchamia.
+277|działała z własnym API graficznym, bo z Direct3D 11 się nie uruchamia
+278|Ładowanie...
+279|Ustawienia w grze: przytrzymaj oba drążki przez 0,5 sekundy.
+280|Ta gra nie oferuje ani Direct3D 11, ani Direct3D 9. Uni2VR nie może jej wyświetlić.
+281|Spróbuj ponownie
+282|Gra ma ochronę anti-cheat. Uni2VR trzyma się z daleka, żeby twoje konto nie zostało zbanowane.
+283|Gra jest 32-bitowym programem IL2CPP. Uni2VR tego nie obsługuje.
+284|Gra wydaje się mieć własną obsługę VR, więc Uni2VR nie przejmuje jej sam.
+285|Przejmij mimo to
+286|Działa, ale jeszcze bez VR.
+287|Przejmij teraz
+288|Najpierw wybierz grę z listy lub ją uruchom.
+289|Zatrzymaj notatkę głosową
+290|Nagraj notatkę głosową
+291|Nie wybrano gry
+292|Najpierw kliknij grę na liście poniżej. Jeśli jej brak, uruchom ją raz normalnie, a Uni2VR ją doda.
+293|Szukam gry w bibliotekach Steam...
+294|Gra nie jest zainstalowana lub nie pochodzi ze Steam. Uruchom ją raz sam, aby Uni2VR zapamiętał, gdzie jest.
+295|Uruchamianie...
+296|To nie jest gra Unity.
+297|Uruchomienie nie powiodło się:
+298|rysowała obraz odpowiedni dla VR
+299|Ładowanie Uni2VR...
+300|Gra musi raz się zrestartować, aby {0}. Niezapisany postęp zostanie utracony.
+301|Uruchom grę ponownie
+302|Gra raz się restartuje, aby {0}...
+303|Profil Uni2VR
+304|Importuj profile
+305|Profil {0} już istnieje. Nadpisać?
+306|Eksportuj profil (nie zmieniaj nazwy pliku)
+307|Usunąć profil {0}? Dla gry znów będą obowiązywać ustawienia domyślne.
+308|VR aktywne ({0} na oko)
+309|Przywrócić domyślne wszystkie ustawienia wszystkich gier? Wartości w pojedynczych profilach zostaną.
+310|Usunąć wszystkie własne wartości tego profilu? Wtedy obowiązują ustawienia dla wszystkich gier.
+311|Język Uni2VR i menu w grze.
+312|Kopiuje wartości tego profilu do ustawień wszystkich gier.
+313|Powrót do wartości domyślnych.
+314|Deweloper: notatki głosowe dla każdej gry
+315|Automatyczne przejmowanie
+316|Starsza grafika (Direct3D 9)
+317|Ustawienia dla wszystkich gier
+318|Profil: {0}
+319|Teraz obowiązuje dla wszystkich gier bez własnej wartości. Rozmiar i przesunięcia broni, skala świata i typ kamery zostają tylko w tym profilu.
+320|Usuń własną wartość tego profilu. Wtedy znów obowiązuje ustawienie dla wszystkich gier.
+321|Powrót do wartości domyślnej.
+322|działa
+323|Nie można zamknąć gry.
+324|W folderze gry nadal jest stara wersja Uni2VR (version.dll i folder Uni2VR). Usuń je.
+325|Uni2VR nie może rozpakować swoich plików:
+326|Wstrzykiwanie trwa zbyt długo
+327|Brak dostępu do gry. Jeśli działa jako administrator, uruchom tak również Uni2VR.
+328|Gra nie załadowała Uni2VR (antywirus?)
+329|Wstrzykiwanie nie powiodło się, kod
+330|Wstrzykiwanie niemożliwe (antywirus?):
+331|Nie znaleziono mikrofonu (błąd
+332|Nie można uruchomić mikrofonu.
+333|Błąd: guvr_core.dll się nie ładuje
+334|Błąd: środowisko .NET nie uruchamia się w grze
+335|Błąd przy uruchamianiu w grze, zobacz log
+336|Błąd: GUVR.Managed się nie ładuje
+337|Błąd: brak GUVR.Entry.Init
+338|Nie znaleziono środowiska Mono
+339|32-bitowa gra IL2CPP: nieobsługiwana
+340|Gra IL2CPP z ukrytymi funkcjami: nieobsługiwana
+341|Błąd: środowisko Mono nie pasuje
+342|Czekam na okno gry
+343|Błąd: hook okna nie powiódł się
+344|Uruchamiam VR w grze
+345|Błąd: gra zużyła całą pamięć i została zamknięta
+346|Ustawienia w grze\nPrzytrzymaj oba drążki przez 0,5 sekundy lub naciśnij Home na klawiaturze: menu pojawi się też na monitorze i działa z myszą. Wszystko działa od razu i jest zapisywane dla każdej gry. Zmiany w tym oknie działają też w uruchomionej grze.\n\nKlawiatura w grze\nHome = menu\nEnd = wyśrodkuj\nPage Up, Page Down = skala świata\n\nKontrolery Touch\nDrążki, spusty, A/B/X/Y jak pad Xbox, gripy = LB/RB\nPrzycisk Menu krótko = Start\n\nW menu: kontroler dominującej ręki jest myszą, spust = klik, B Xbox = wstecz (X na kontrolerze), zamyka też ekwipunek i mapę\n\nW pierwszej osobie: dominująca ręka celuje, prawy/lewy spust = strzał/celowanie, prawy drążek obraca\n\nW trzeciej osobie: przytrzymaj lewy spust, wtedy celuje ręka
+347|używała Direct3D 11

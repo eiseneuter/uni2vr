@@ -1,0 +1,347 @@
+1|Afișare / Vedere
+2|Afișare
+3|Scalare rezoluție
+4|Peste 100 %: randează mai mare și micșorează. Încărcare mare a GPU.
+5|Rezoluție dinamică
+6|Scade rezoluția cât timp GPU nu poate ține rata de reîmprospătare a căștii, apoi o crește din nou.
+7|Afișează FPS
+8|Contor mic verde de cadre în stânga sus.
+9|Anti-Aliasing
+10|SMAA: clar și rapid. SMAA Temporal: Uni2VR combină ultimele cadre peste SMAA, elimină sclipirea pe scări, garduri și vegetație, puțin mai moale. Nu este TAA-ul jocului (vezi Efecte). SMAA Temporal Sharp: combină mai puține cadre și accentuează mai mult. Supersampling: curat și clar, mai mult decât dublul încărcării GPU.
+11|Oprit
+12|SMAA Temporal Sharp
+13|SMAA Temporal
+14|Supersampling
+15|Claritate
+16|Filtru de accentuare pentru margini și texturi.
+17|Vedere
+18|First Person View
+19|Jocuri third-person la persoana întâi: camera stă în capul personajului, capul este ascuns.
+20|Decalaj înălțime ochi
+21|Doar pentru First Person View.
+22|Decalaj adâncime ochi
+23|Mută înainte dacă gâtul sau gulerul încurcă.
+24|Decalaj lateral cameră
+25|Mută vederea lateral față de locul unde jocul pune camera.
+26|Decalaj înălțime cameră
+27|Mută vederea în sus sau în jos față de locul unde jocul pune camera.
+28|Decalaj adâncime cameră
+29|Mută vederea înainte sau înapoi față de locul unde jocul pune camera.
+30|Rază de țintire
+31|Rază albastră din controler cât timp indică spre meniuri.
+32|Scara lumii
+33|Mai mare: lumea pare mai mică și efectul 3D mai puternic. Modificarea dezactivează scara automată a lumii.
+34|Scara automată a lumii
+35|Persoana întâi: măsoară înălțimea ochilor în joc și corectează lumile prea mari sau prea mici.
+36|Blocare orizont
+37|Jocul nu mai poate înclina sau rostogoli vederea.
+38|Head Bobbing
+39|Persoana întâi: legănarea camerei la mers. Oprit este recomandat pentru VR.
+40|Pornit
+41|Afișează HUD
+42|Meniurile rămân mereu vizibile.
+43|HUD urmează vederea
+44|Pornit: HUD-ul se mișcă cu capul fără întârziere. Oprit: rămâne în cameră. Poziția din joc: la fel de mare și acolo unde îl desenează jocul, astfel încât marcajele stau exact pe obiectele din lume.
+45|Poziția din joc
+46|Curbură
+47|Îndoaie panoul HUD în jurul tău. La 70 % fiecare punct este la aceeași distanță.
+48|Mărime
+49|Mărimea panoului HUD.
+50|Înălțime
+51|Centrul panoului HUD deasupra nivelului ochilor.
+52|Distanță
+53|Distanța panoului HUD.
+54|Efecte
+55|Oprit este recomandat pentru VR. Pornit: se aplică setarea jocului.
+56|Tremurul camerei
+57|Oprit: tremurăturile puternice ale camerei (accidente, explozii, cutremure) sunt netezite. În VR produc imagini duble.
+58|Suprapuneri de ecran
+59|Întunecări, măști și rame pe care jocul le pune peste tot ecranul, în HUD sau ca efect de cameră.
+60|Implicit joc
+61|Armă
+62|Armă în mâna principală
+63|Pornit: arma urmează mâna principală. Oprit: rămâne unde o arată jocul.
+64|Mărime automată
+65|Corectează armele și brațele pe care jocul le plasează minuscule sau uriașe în fața camerei.
+66|Ascunde brațul drept
+67|Și mâna dreaptă. Un model cu ambele brațe într-unul dispare doar când ambele sunt pornite.
+68|Ascunde brațul stâng
+69|Brațele jocului își păstrează poziția pe armă. Ascunse, controlerul ține arma singur.
+70|Mărimea armei și a brațelor în mână. Modificarea dezactivează mărimea automată.
+71|Decalaj înălțime
+72|Mută arma în mână.
+73|Decalaj lateral
+74|Decalaj adâncime
+75|Crosshair
+76|Afișare
+77|Crosshair-ul stă în lume acolo unde ajunge lovitura.
+78|Mereu
+79|Niciodată
+80|La țintire (LT)
+81|La mers
+82|În picioare
+83|Formă
+84|Forma crosshair-ului în lume.
+85|Inel + punct
+86|Inel
+87|Punct
+88|Cruce
+89|Crosshair din joc
+90|Crosshair-ul plat al jocului este în locul greșit în VR.
+91|Mărimea crosshair-ului în lume.
+92|Culoare
+93|Culoarea crosshair-ului în lume. O margine închisă îl păstrează vizibil pe fundal luminos.
+94|Alb
+95|Verde
+96|Roșu
+97|Cyan
+98|Galben
+99|Magenta
+100|Control
+101|Mâna principală
+102|Inversează ambele controlere: țintire, armă, trăgaci, A/B și X/Y, stick de mers și de rotire. Butonul Menu rămâne pe controlerul stâng.
+103|Dreapta
+104|Stânga
+105|Țintire
+106|Mână: mâna principală țintește în joc și în meniuri. Cap: țintești cu privirea în joc, meniurile folosesc tot mâna.
+107|Mână
+108|Cap
+109|Rotire
+110|Rotire cu stickul drept.
+111|În trepte
+112|Lin
+113|Unghi treaptă
+114|Unghiul pentru fiecare rotire în trepte.
+115|Viteză rotire
+116|Viteza rotirii line.
+117|Dispozitiv de intrare
+118|Ce primește jocul de la butoanele controlerului.
+119|Automat
+120|Gamepad
+121|Tastatură + mouse
+122|Tip de joc
+123|Schimbă doar dacă Uni2VR detectează greșit jocul. Persoana întâi: stickul drept te rotește. Persoana a treia: rotește camera în jurul personajului.
+124|Persoana întâi
+125|Persoana a treia
+126|Inversează X/B
+127|Ca la UEVR: B pe controler este X pe pad-ul Xbox, X pe controler este B.
+128|Ambele împreună dau D-Pad-ul. Thumbrest: sprijină degetul mare pe el. Gest: ține controlerul stickului ales lângă cap, cam la înălțimea urechii.
+129|Thumbrest stânga
+130|Thumbrest dreapta
+131|Gest
+132|Stick drept
+133|Stick stâng
+134|Mapare butoane
+135|Orice buton al controlerului Touch poate fi orice buton de gamepad.
+136|Mapare tastatură
+137|Controlerele apasă taste și mișcă mouse-ul. Gamepad-ul este oprit pentru joc. Doar pentru jocuri fără suport de gamepad.
+138|Hotkeys
+139|Comută opțiuni importante în joc fără a deschide acest meniu.
+140|Stânga: butonul controlerului Touch. Dreapta: ce primește jocul (nume Xbox).
+141|Butonul de gamepad pe care îl primește jocul.
+142|Toate numele sunt butoanele fizice ale controlerului Touch. Maparea butoanelor nu are efect aici.
+143|Tasta sau butonul de mouse pe care îl primește jocul.
+144|Mișcare mouse pe stickul drept rotește. La țintirea cu mâna rotește vederea ca de obicei.
+145|Viteză mouse X
+146|Pentru Mișcare mouse.
+147|Viteză mouse Y
+148|Zonă moartă stick stâng
+149|Cât trebuie mișcat stickul până se întâmplă ceva.
+150|Zonă moartă stick drept
+151|Apasă ambele butoane împreună. Dacă unul este setat pe –, celălalt este suficient. Nume: controler Touch.
+152|Controlerul vibrează scurt după comutare. Jocul nu primește aceste butoane.
+153|Recentrare
+154|Resetează direcția și poziția vederii.
+155|Recalibrare
+156|Găsește din nou personajul, reînvață mersul și remăsoară țintirea. După schimbarea tastelor sau a sensibilității mouse-ului, sau când First Person View stă pe personajul greșit.
+157|Închide jocul
+158|Progresul nesalvat se pierde.
+159|Sistem
+160|Păstrează jocul în prim-plan
+161|Aduce fereastra jocului din nou în față când altă fereastră preia focusul. Pentru jocuri care primesc intrări doar când sunt în față.
+162|Îngheață jocul
+163|Pune jocul pe pauză cât timp acest meniu este deschis. Dezactivează pentru jocuri online.
+164|Valori implicite
+165|Renunță la toate setările din meniu pentru acest joc.
+166|Motion Blur
+167|Depth of Field
+168|Estompare meniu
+169|Film Grain
+170|Aberație cromatică
+171|Vignetă
+172|Distorsiune lentilă
+173|TAA din joc
+174|Screen Space Reflections
+175|Murdărie pe lentilă
+176|Grip stâng
+177|Grip drept
+178|Trăgaci stâng (LT)
+179|Trăgaci drept (RT)
+180|Stick stâng (L3)
+181|Stick drept (R3)
+182|Buton Menu (scurt)
+183|D-Pad sus
+184|D-Pad jos
+185|D-Pad stânga
+186|D-Pad dreapta
+187|Nimic
+188|Stick stâng sus
+189|Stick stâng jos
+190|Stick stâng stânga
+191|Stick stâng dreapta
+192|Stick drept sus
+193|Stick drept jos
+194|Stick drept stânga
+195|Stick drept dreapta
+196|Mișcare mouse
+197|Mouse stânga
+198|Mouse dreapta
+199|Mouse mijloc
+200|Mouse înapoi
+201|Mouse înainte
+202|Rotiță sus
+203|Rotiță jos
+204|Space
+205|Enter
+206|Esc
+207|Tab
+208|Backspace
+209|Shift stânga
+210|Shift dreapta
+211|Ctrl stânga
+212|Ctrl dreapta
+213|Alt stânga
+214|Alt dreapta
+215|Caps Lock
+216|Insert
+217|Delete
+218|Home
+219|End
+220|Page Up
+221|Page Down
+222|Săgeată sus
+223|Săgeată jos
+224|Săgeată stânga
+225|Săgeată dreapta
+226|Print Screen
+227|Scroll Lock
+228|Pause
+229|Vedere recentrată
+230|Recalibrare: mergi câțiva pași cu stickul stâng ținut înainte. Țintirea se măsoară după închiderea meniului.
+231|Sigur? Apasă din nou.
+232|Valori implicite restaurate
+233|Închizi? Apasă din nou. Progresul nesalvat se pierde.
+234|Această combinație aparținea de „{0}”, acolo este acum goală.
+235|Personaj, mișcare, țintire
+236|{0} pe ochi
+237|(stânga)
+238|(dreapta)
+239|Jocul nu s-a închis. Apasă din nou pentru a-l forța.
+240|Buton mouse: selectare     Rotiță: derulare     Home / buton dreapta mouse: închidere     Trage bara de titlu: mutare
+241|Trăgaci / A: selectare     Stickuri: derulare     B: închidere     RGrip / LGrip: mutare     LStick + RStick (0,5 s) / Home: deschidere / închidere
+242|Uni2VR nu vede momentan nicio armă și niciun braț. Scoate o armă în joc și țintește scurt în sus și în jos.
+243|Activ în joc, se așteaptă casca
+244|Casca deconectată, se așteaptă
+245|Momentan cu mouse-ul: maparea tastaturii ține locul gamepad-ului.
+246|Momentan cu mouse-ul: jocul nu a cerut încă un gamepad.
+247|Momentan cu mouse-ul: stickul drept nu rotește camera acestui joc, sau prea încet.
+248|Momentan cu stickul drept.
+249|Uni2VR rulează deja.
+250|Automat în VR
+251|Dosar profiluri
+252|Ajutor
+253|Profiluri
+254|Toate jocurile (implicit)
+255|Joc
+256|Jucabil
+257|Modificat
+258|Pornește în VR
+259|Importă
+260|Exportă
+261|Șterge
+262|Deschide
+263|Fișier log
+264|Dezvoltator
+265|Aplică la toate jocurile
+266|Se caută jocuri care rulează...
+267|Închizi {0}? Progresul nesalvat se pierde.
+268|{0} nu răspunde. Forțezi închiderea?
+269|Jocul nu poate fi închis:
+270|Gata
+271|Alege un profil de joc și apasă „Pornește în VR”, sau pornește-l normal din launcher. Uni2VR detectează pornirea și îl comută în VR. Casca ar trebui să fie deja conectată.
+272|rulează pe aceeași placă video ca și casca
+273|Jocul rulează pe altă placă video decât casca. Conectează monitorul la placa video care alimentează casca și repornește jocul.
+274|este încărcat de la pornire (Direct3D 9)
+275|Jocul însuși raportează o eroare la pornire.
+276|Jocul nu pornește.
+277|rulează cu propriul API grafic, nu pornește cu Direct3D 11
+278|Se încarcă...
+279|Setări în joc: ține ambele stickuri apăsate 0,5 secunde.
+280|Acest joc nu oferă nici Direct3D 11, nici Direct3D 9. Uni2VR nu îl poate afișa.
+281|Încearcă din nou
+282|Jocul are protecție anti-cheat. Uni2VR stă deoparte ca să nu-ți fie blocat contul.
+283|Jocul este un program IL2CPP pe 32 de biți. Uni2VR nu îl suportă.
+284|Jocul pare să aibă propriul suport VR, de aceea Uni2VR nu se atașează singur.
+285|Atașează oricum
+286|Rulează, dar încă fără VR.
+287|Atașează acum
+288|Alege mai întâi un joc din listă, sau pornește-l.
+289|Oprește nota vocală
+290|Înregistrează notă vocală
+291|Niciun joc selectat
+292|Fă mai întâi clic pe un joc din lista de mai jos. Dacă lipsește, pornește-l o dată normal și Uni2VR îl adaugă.
+293|Se caută jocul în bibliotecile Steam...
+294|Jocul nu este instalat sau nu este de pe Steam. Pornește-l o dată singur ca Uni2VR să rețină unde este.
+295|Se pornește...
+296|Acesta nu este un joc Unity.
+297|Pornirea a eșuat:
+298|desenează într-un mod potrivit pentru VR
+299|Se încarcă Uni2VR...
+300|Jocul trebuie repornit o dată ca să {0}. Progresul nesalvat se pierde.
+301|Repornește jocul
+302|Jocul repornește o dată ca să {0}...
+303|Profil Uni2VR
+304|Importă profiluri
+305|Profilul {0} există deja. Îl suprascrii?
+306|Exportă profilul (păstrează numele fișierului)
+307|Ștergi profilul {0}? Pentru joc se aplică din nou valorile implicite.
+308|VR activ ({0} pe ochi)
+309|Resetezi toate setările pentru toate jocurile la valorile implicite? Valorile din profilurile individuale rămân.
+310|Elimini toate valorile proprii ale acestui profil? Atunci se aplică setările pentru toate jocurile.
+311|Limba Uni2VR și a meniului din joc.
+312|Copiază valorile acestui profil în setările pentru toate jocurile.
+313|Înapoi la valorile implicite.
+314|Dezvoltator: note vocale pe joc
+315|Atașare automată
+316|Grafică veche (Direct3D 9)
+317|Setări pentru toate jocurile
+318|Profil: {0}
+319|Se aplică acum tuturor jocurilor fără valoare proprie. Mărimea și decalajele armei, scara lumii și tipul camerei rămân doar în acest profil.
+320|Elimină valoarea proprie a acestui profil. Atunci se aplică din nou setarea pentru toate jocurile.
+321|Înapoi la valoarea implicită.
+322|rulează
+323|Jocul nu poate fi închis.
+324|Dosarul jocului conține încă versiunea veche Uni2VR (version.dll și dosarul Uni2VR). Te rugăm să le elimini.
+325|Uni2VR nu își poate dezarhiva fișierele:
+326|Atașarea durează prea mult
+327|Fără acces la joc. Dacă rulează ca administrator, pornește și Uni2VR așa.
+328|Jocul nu a încărcat Uni2VR (antivirus?)
+329|Atașarea a eșuat, cod
+330|Atașare imposibilă (antivirus?):
+331|Niciun microfon găsit (eroare
+332|Microfonul nu poate fi pornit.
+333|Eroare: guvr_core.dll nu se încarcă
+334|Eroare: runtime-ul .NET nu pornește în joc
+335|Eroare la pornire în joc, vezi log
+336|Eroare: GUVR.Managed nu se încarcă
+337|Eroare: GUVR.Entry.Init lipsește
+338|Niciun runtime Mono găsit
+339|Joc IL2CPP pe 32 de biți: nesuportat
+340|Joc IL2CPP cu funcții ascunse: nesuportat
+341|Eroare: runtime-ul Mono nu se potrivește
+342|Se așteaptă fereastra jocului
+343|Eroare: hook-ul ferestrei a eșuat
+344|Se pornește VR în joc
+345|Eroare: jocul a consumat toată memoria și a fost închis
+346|Setări în joc\nȚine ambele stickuri apăsate 0,5 secunde sau apasă Home pe tastatură: meniul apare atunci și pe monitor și funcționează cu mouse-ul. Totul se aplică imediat și se salvează pe joc. Modificările din această fereastră se aplică și jocului care rulează.\n\nTastatură în joc\nHome = meniu\nEnd = recentrare\nPage Up, Page Down = scara lumii\n\nControlere Touch\nStickuri, trăgaci, A/B/X/Y ca un pad Xbox, grip-uri = LB/RB\nButon Menu scurt = Start\n\nÎn meniuri: controlerul mâinii principale este mouse-ul, trăgaci = clic, Xbox B = înapoi (X pe controler), închide și inventarul și harta\n\nLa persoana întâi: mâna principală țintește, trăgaci dreapta/stânga = foc/țintire, stickul drept rotește\n\nLa persoana a treia: ține trăgaciul stâng, apoi mâna țintește
+347|folosește Direct3D 11

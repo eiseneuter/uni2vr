@@ -1,0 +1,319 @@
+1|Display / Ansicht
+2|Display
+3|Auflösung
+4|Über 100 %: rendert größer und skaliert sauber herunter. Hohe GPU-Last.
+5|Dynamische Auflösung
+6|Senkt die Auflösung, solange die GPU die Bildrate des Headsets nicht schafft, und hebt sie danach wieder an.
+7|FPS anzeigen
+8|Kleiner grüner Bildzähler oben links im Blickfeld.
+10|SMAA: scharf und schnell. SMAA Temporal: Uni2VR mischt zusätzlich zu SMAA die letzten Bilder, beseitigt Flimmern an Treppen, Zäunen und Laub, etwas weicher. Nicht das TAA des Spiels (siehe Effekte). SMAA Temporal Sharp: mischt weniger Bilder und schärft stärker nach. Supersampling: sauber und scharf, mehr als doppelte GPU-Last.
+11|Aus
+15|Schärfe
+16|Schärfefilter für Kanten und Texturen.
+17|Ansicht
+19|Third-Person-Spiele in First Person: Die Kamera sitzt im Kopf der Figur, der Kopf wird ausgeblendet.
+20|Augen-Höhenversatz
+21|Nur mit First Person View.
+22|Augen-Tiefenversatz
+23|Weiter vor, wenn Hals oder Kragen stören.
+24|Kamera: Seitlicher Versatz
+25|Verschiebt die Sicht seitlich gegenüber der Kameraposition des Spiels.
+26|Kamera: Höhenversatz
+27|Verschiebt die Sicht nach oben oder unten gegenüber der Kameraposition des Spiels.
+28|Kamera: Tiefenversatz
+29|Verschiebt die Sicht nach vorn oder hinten gegenüber der Kameraposition des Spiels.
+30|Zielstrahl
+31|Blauer Strahl vom Controller, solange er auf Menüs zeigt.
+32|Weltmaßstab
+33|Höher: Die Welt wirkt kleiner und der 3D-Effekt stärker. Eine Änderung schaltet Weltmaßstab automatisch aus.
+34|Weltmaßstab automatisch
+35|First Person: misst die Augenhöhe im Spiel und gleicht zu große oder zu kleine Welten aus.
+36|Horizont sperren
+37|Das Spiel kann das Bild nicht mehr kippen oder nicken lassen.
+39|First Person: das Wippen der Kamera beim Laufen. Aus ist für VR empfohlen.
+40|An
+41|HUD anzeigen
+42|Menüs bleiben immer sichtbar.
+43|HUD folgt der Sicht
+44|An: Das HUD bewegt sich ohne Verzögerung mit dem Kopf. Aus: Es bleibt im Raum stehen. Spielposition: so groß und dort, wo das Spiel es zeichnet, damit Markierungen genau auf den Dingen in der Welt sitzen.
+45|Spielposition
+46|Krümmung
+47|Wölbt die HUD-Fläche um dich herum. Bei 70 % ist jeder Punkt gleich weit entfernt.
+48|Größe
+49|Größe der HUD-Fläche.
+50|Höhe
+51|Mitte der HUD-Fläche über Augenhöhe.
+52|Abstand
+53|Entfernung der HUD-Fläche.
+54|Effekte
+55|Aus ist für VR empfohlen. An: Es gilt die Einstellung des Spiels.
+57|Aus: Heftiges Kamerawackeln (Absturz, Explosion, Erdbeben) wird geglättet. In VR erzeugt es Doppelbilder.
+58|Bildschirm-Overlays
+59|Abdunkelung, Masken und Rahmen, die ein Spiel über den ganzen Bildschirm legt, im HUD oder als Kameraeffekt.
+60|Wie im Spiel
+61|Waffe
+62|Waffe an Haupthand
+63|An: Die Waffe folgt der Haupthand. Aus: Sie bleibt, wo das Spiel sie zeigt.
+64|Größe automatisch
+65|Gleicht Waffen und Arme aus, die das Spiel winzig oder riesig vor die Kamera setzt.
+66|Rechten Arm ausblenden
+67|Auch die rechte Hand. Ein Modell mit beiden Armen in einem verschwindet nur, wenn beide an sind.
+68|Linken Arm ausblenden
+69|Die Arme des Spiels behalten ihre eigene Haltung an der Waffe. Ausgeblendet hält der Controller die Waffe allein.
+70|Größe von Waffe und Armen in der Hand. Eine Änderung schaltet Größe automatisch aus.
+71|Höhenversatz
+72|Verschiebt die Waffe in der Hand.
+73|Seitlicher Versatz
+74|Tiefenversatz
+76|Anzeigen
+77|Das Crosshair sitzt in der Welt dort, wo der Schuss hingeht.
+78|Immer
+79|Nie
+80|Beim Zielen (LT)
+81|Beim Laufen
+82|Im Stehen
+83|Form
+84|Form des Crosshairs in der Welt.
+85|Ring + Punkt
+87|Punkt
+88|Kreuz
+90|Das flache Crosshair des Spiels sitzt in VR an der falschen Stelle.
+91|Größe des Crosshairs in der Welt.
+92|Farbe
+93|Farbe des Crosshairs in der Welt. Ein dunkler Rand hält es auf hellem Untergrund sichtbar.
+94|Weiß
+95|Grün
+96|Rot
+97|Cyan
+98|Gelb
+99|Magenta
+100|Steuerung
+101|Haupthand
+102|Tauscht beide Controller: Zielen, Waffe, Trigger, A/B und X/Y, Lauf- und Drehstick. Die Menü-Taste bleibt am linken Controller.
+103|Rechts
+104|Links
+105|Zielen
+106|Hand: Die Haupthand zielt im Spiel und in Menüs. Kopf: Im Spiel zielst du mit dem Blick, in Menüs weiter mit der Hand.
+108|Kopf
+109|Drehen
+110|Drehen mit dem rechten Stick.
+111|In Schritten
+112|Fließend
+113|Drehwinkel
+114|Winkel pro Drehschritt.
+115|Drehtempo
+116|Tempo beim fließenden Drehen.
+117|Eingabegerät
+118|Was das Spiel von den Controller-Tasten bekommt.
+119|Automatisch
+121|Tastatur + Maus
+122|Spieltyp
+123|Nur ändern, wenn Uni2VR das Spiel falsch erkennt. First Person: Der rechte Stick dreht dich. Third Person: Er dreht die Kamera um die Figur.
+126|X/B tauschen
+127|Wie bei UEVR: B am Controller ist X am Xbox-Pad, X am Controller ist B.
+128|Beides zusammen ergibt das D-Pad. Thumbrest: Daumen auf die Ablage legen. Geste: den Controller des gewählten Sticks seitlich neben den Kopf halten, etwa auf Ohrhöhe.
+129|Thumbrest links
+130|Thumbrest rechts
+131|Geste
+132|Rechter Stick
+133|Linker Stick
+134|Buttons anpassen
+135|Jeder Button der Touch-Controller kann jede Gamepad-Taste sein.
+136|Keyboard Belegung
+137|Die Controller drücken Tasten und bewegen die Maus. Das Gamepad ist für das Spiel aus. Nur für Spiele ohne Gamepad-Unterstützung.
+139|Schaltet wichtige Optionen im Spiel um, ohne dieses Menü zu öffnen.
+140|Links: Button am Touch-Controller. Rechts: was das Spiel bekommt (Xbox-Namen).
+141|Gamepad-Taste, die das Spiel bekommt.
+142|Alle Namen meinen die echten Buttons am Touch-Controller. „Buttons anpassen“ wirkt hier nicht.
+143|Taste oder Maustaste, die das Spiel bekommt.
+144|„Maus bewegen“ am rechten Stick dreht. Beim Zielen mit der Hand dreht er die Blickrichtung wie sonst auch.
+145|Maustempo X
+146|Für „Maus bewegen“.
+147|Maustempo Y
+148|Deadzone linker Stick
+149|So weit muss der Stick ausschlagen, bevor etwas passiert.
+150|Deadzone rechter Stick
+151|Beide Buttons zusammen drücken. Steht einer auf –, genügt der andere. Namen: Touch-Controller.
+152|Der Controller vibriert kurz nach dem Umschalten. Das Spiel bekommt diese Buttons nicht.
+153|Re-Center
+154|Setzt Blickrichtung und Position zurück.
+155|Rekalibrierung
+156|Sucht die Figur neu, lernt das Laufen neu und misst das Zielen neu. Nach geänderter Tastenbelegung oder Mausempfindlichkeit, oder wenn First Person View auf der falschen Figur sitzt.
+157|Spiel beenden
+158|Nicht gespeicherter Fortschritt geht verloren.
+160|Spiel immer im Vordergrund
+161|Holt das Spielfenster wieder nach vorn, wenn ein anderes Fenster den Fokus nimmt. Für Spiele, die Eingaben nur im Vordergrund annehmen.
+162|Spiel einfrieren
+163|Hält das Spiel an, solange dieses Menü offen ist. Für Online-Spiele aus.
+164|Standardwerte
+165|Verwirft alle Menü-Einstellungen für dieses Spiel.
+168|Unschärfe in Menüs
+173|TAA des Spiels
+176|Griff links
+177|Griff rechts
+178|Trigger links (LT)
+179|Trigger rechts (RT)
+180|Stick links (L3)
+181|Stick rechts (R3)
+182|Menü-Taste (kurz)
+183|D-Pad hoch
+184|D-Pad runter
+185|D-Pad links
+186|D-Pad rechts
+187|Nichts
+188|Stick links hoch
+189|Stick links runter
+190|Stick links nach links
+191|Stick links nach rechts
+192|Stick rechts hoch
+193|Stick rechts runter
+194|Stick rechts nach links
+195|Stick rechts nach rechts
+196|Maus bewegen
+197|Maus links
+198|Maus rechts
+199|Maus Mitte
+200|Maus zurück
+201|Maus vor
+202|Mausrad hoch
+203|Mausrad runter
+204|Leertaste
+208|Rücktaste
+209|Shift links
+210|Shift rechts
+211|Strg links
+212|Strg rechts
+213|Alt links
+214|Alt Gr
+215|Feststelltaste
+216|Einfg
+217|Entf
+218|Pos1
+219|Ende
+220|Bild auf
+221|Bild ab
+222|Pfeil hoch
+223|Pfeil runter
+224|Pfeil links
+225|Pfeil rechts
+226|Druck
+227|Rollen
+229|Neu zentriert
+230|Rekalibrierung: ein paar Schritte mit nach vorn gehaltenem linken Stick laufen. Das Zielen wird nach dem Schließen des Menüs gemessen.
+231|Sicher? Noch einmal drücken.
+232|Standardwerte gesetzt
+233|Wirklich beenden? Noch einmal drücken. Nicht gespeicherter Fortschritt geht verloren.
+234|Diese Kombination gehörte zu „{0}“, dort ist sie jetzt leer.
+235|Figur, Bewegung, Zielen
+236|{0} pro Auge
+237|(links)
+238|(rechts)
+239|Das Spiel hat sich nicht beendet. Noch einmal drücken erzwingt es.
+240|Maustaste: auswählen     Mausrad: blättern     Pos1 / rechte Maustaste: schließen     Titelleiste ziehen: verschieben
+241|Trigger / A: auswählen     Sticks: blättern     B: schließen     RGrip / LGrip: verschieben     LStick + RStick (0,5 Sek.) / Pos1: öffnen / schließen
+242|Uni2VR erkennt zurzeit keine Waffe und keine Arme. Im Spiel eine Waffe ziehen und kurz auf und ab zielen.
+243|Im Spiel aktiv, warte auf das Headset
+244|Headset getrennt, warte
+245|Zurzeit mit der Maus: Die Keyboard Tastenbelegung ersetzt das Gamepad.
+246|Zurzeit mit der Maus: Das Spiel hat noch kein Gamepad abgefragt.
+247|Zurzeit mit der Maus: Der rechte Stick dreht die Kamera dieses Spiels nicht oder zu langsam.
+248|Zurzeit mit dem rechten Stick.
+249|Uni2VR läuft schon.
+250|Automatisch in VR
+251|Profilordner
+252|Hilfe
+253|Profile
+254|Alle Spiele (Standard)
+255|Spiel
+256|Spielbar
+257|Geändert
+258|In VR starten
+259|Importieren
+260|Exportieren
+261|Löschen
+262|Öffnen
+263|Log Datei
+264|Entwickler
+265|Für alle Spiele übernehmen
+266|Suche laufende Spiele...
+267|{0} beenden? Nicht gespeicherter Fortschritt geht verloren.
+268|{0} reagiert nicht. Beenden erzwingen?
+269|Das Spiel lässt sich nicht beenden:
+270|Bereit
+271|Wähle ein Spieleprofil und drücke „In VR starten” oder starte es normal über deinen Launcher. Uni2VR erkennt den Start automatisch und schaltet es auf VR um. Das Headset sollte schon verbunden sein.
+272|auf derselben Grafikkarte läuft wie das Headset
+273|Das Spiel läuft auf einer anderen Grafikkarte als das Headset. Schließe den Monitor an die Grafikkarte an, die das Headset versorgt, und starte das Spiel neu.
+274|von Anfang an geladen wird (Direct3D 9)
+275|Das Spiel meldet beim Start selbst einen Fehler.
+276|Das Spiel startet nicht.
+277|mit seiner eigenen Grafikschnittstelle läuft, denn mit Direct3D 11 startet es nicht
+278|Wird geladen...
+279|Einstellungen im Spiel: beide Sticks 0,5 Sekunden gedrückt halten.
+280|Dieses Spiel bietet weder Direct3D 11 noch Direct3D 9 an. Uni2VR kann es nicht darstellen.
+281|Noch einmal versuchen
+282|Das Spiel hat einen Anti-Cheat-Schutz. Uni2VR bleibt draußen, damit dein Konto nicht gesperrt wird.
+283|Das Spiel ist ein 32-Bit-Programm mit IL2CPP. Das unterstützt Uni2VR nicht.
+284|Das Spiel hat offenbar eine eigene VR-Unterstützung, deshalb übernimmt Uni2VR es nicht von selbst.
+285|Trotzdem übernehmen
+286|Läuft, aber noch ohne VR.
+287|Jetzt übernehmen
+288|Wähle erst ein Spiel in der Liste oder starte es.
+289|Sprachnotiz beenden
+290|Sprachnotiz aufnehmen
+291|Kein Spiel gewählt
+292|Klicke unten in der Liste erst auf ein Spiel. Fehlt es dort, starte es einmal ganz normal, dann trägt Uni2VR es ein.
+293|Suche das Spiel in den Steam-Bibliotheken...
+294|Das Spiel ist nicht installiert oder gehört nicht zu Steam. Starte es einmal selbst, dann merkt sich Uni2VR, wo es liegt.
+295|Wird gestartet...
+296|Das ist kein Unity-Spiel.
+297|Start fehlgeschlagen:
+298|für VR passend zeichnet
+299|Uni2VR wird geladen...
+300|Das Spiel muss einmal neu starten, damit es {0}. Ungespeicherter Fortschritt geht dabei verloren.
+301|Spiel neu starten
+302|Das Spiel startet einmal neu, damit es {0}...
+303|Uni2VR-Profil
+304|Profile importieren
+305|Das Profil {0} gibt es schon. Überschreiben?
+306|Profil exportieren (Dateiname bitte nicht ändern)
+307|Profil {0} löschen? Für das Spiel gelten dann wieder die Standardwerte.
+308|VR aktiv ({0} pro Auge)
+309|Alle Einstellungen für alle Spiele auf die Standardwerte setzen? Werte in einzelnen Profilen bleiben.
+310|Alle eigenen Werte in diesem Profil entfernen? Dann gilt, was für alle Spiele eingestellt ist.
+311|Sprache von Uni2VR und vom Menü im Spiel.
+312|Übernimmt die Werte dieses Profils in die Einstellungen für alle Spiele.
+313|Zurück zu den Standardwerten.
+314|Entwickler: Sprachnotizen pro Spiel
+315|Automatisch übernehmen
+316|Alte Grafik (Direct3D 9)
+317|Einstellungen für alle Spiele
+318|Profil: {0}
+319|Gilt jetzt für alle Spiele ohne eigenen Wert. Größe und Versatz der Waffe, Weltmaßstab und Kameratyp bleiben nur in diesem Profil.
+320|Eigenen Wert entfernen. Dann gilt wieder, was für alle Spiele eingestellt ist.
+321|Zurück auf den Standardwert.
+322|läuft
+323|Das Spiel lässt sich nicht beenden.
+324|Im Spielordner liegt noch die alte Uni2VR-Version (version.dll und Ordner Uni2VR). Bitte entfernen.
+325|Uni2VR kann seine Dateien nicht entpacken:
+326|Einklinken dauert zu lange
+327|Kein Zugriff auf das Spiel. Läuft es als Administrator, dann Uni2VR auch so starten.
+328|Das Spiel hat Uni2VR nicht geladen (Virenschutz?)
+329|Einklinken fehlgeschlagen, Code
+330|Einklinken nicht möglich (Virenschutz?):
+331|Kein Mikrofon gefunden (Fehler
+332|Das Mikrofon lässt sich nicht starten.
+333|Fehler: guvr_core.dll lädt nicht
+334|Fehler: Die .NET-Laufzeit startet nicht im Spiel
+335|Fehler beim Start im Spiel, siehe Log
+336|Fehler: GUVR.Managed lädt nicht
+337|Fehler: GUVR.Entry.Init fehlt
+338|Keine Mono-Laufzeit gefunden
+339|32-Bit-IL2CPP-Spiel: nicht unterstützt
+340|IL2CPP-Spiel mit verborgenen Funktionen: nicht unterstützt
+341|Fehler: Mono-Laufzeit passt nicht
+342|Warte auf das Spielfenster
+343|Fehler: Fenster-Hook fehlgeschlagen
+344|Starte VR im Spiel
+345|Fehler: Das Spiel hat den ganzen Speicher verbraucht und wurde beendet
+346|Einstellungen im Spiel\nBeide Sticks 0,5 Sekunden gedrückt halten oder Pos1 auf der Tastatur drücken: Dann erscheint das Menü auch auf dem Monitor und lässt sich mit der Maus bedienen. Alles wirkt sofort und wird pro Spiel gespeichert. Änderungen hier im Fenster wirken auch im laufenden Spiel.\n\nTastatur im Spiel\nPos1 = Menü\nEnde = neu zentrieren\nBild auf, Bild ab = Weltmaßstab\n\nTouch-Controller\nSticks, Trigger, A/B/X/Y wie am Xbox-Pad, Griffe = LB/RB\nMenü-Taste kurz = Start\n\nIn Menüs: Der Controller der Haupthand ist die Maus, Trigger = Klick, Xbox-B = zurück (X am Controller), schließt auch Inventar und Karte\n\nIn First Person: Die Haupthand zielt, Trigger rechts/links = schießen/zielen, rechter Stick dreht\n\nIn Third Person: linken Trigger halten, dann zielt die Hand
+347|Direct3D 11 benutzt

@@ -1,0 +1,317 @@
+1|Tela / Visão
+2|Tela
+3|Escala de resolução
+4|Acima de 100 %: renderiza maior e reduz com qualidade. Alta carga da GPU.
+5|Resolução dinâmica
+6|Reduz a resolução enquanto a GPU não mantém a taxa do headset e depois a aumenta de novo.
+7|Mostrar FPS
+8|Pequeno contador verde de quadros no canto superior esquerdo.
+10|SMAA: nítido e rápido. SMAA Temporal: o Uni2VR mistura também os últimos quadros sobre o SMAA, remove o cintilar em escadas, cercas e folhagem, um pouco mais suave. Não é o TAA do jogo (veja Efeitos). SMAA Temporal Sharp: mistura menos quadros e aumenta mais a nitidez. Supersampling: limpo e nítido, mais que o dobro de carga na GPU.
+11|Desligado
+15|Nitidez
+16|Filtro de nitidez para bordas e texturas.
+17|Visão
+19|Jogos em terceira pessoa em primeira pessoa: a câmera fica na cabeça do personagem e a cabeça é ocultada.
+20|Deslocamento de altura dos olhos
+21|Somente com First Person View.
+22|Deslocamento de profundidade dos olhos
+23|Mova para frente se o pescoço ou a gola atrapalharem.
+24|Deslocamento lateral da câmera
+25|Move a visão para o lado em relação à câmera do jogo.
+26|Deslocamento vertical da câmera
+27|Move a visão para cima ou para baixo em relação à câmera do jogo.
+28|Deslocamento de profundidade da câmera
+29|Move a visão para frente ou para trás em relação à câmera do jogo.
+30|Raio de mira
+31|Raio azul saindo do controle enquanto ele aponta para menus.
+32|Escala do mundo
+33|Mais alto: o mundo parece menor e o efeito 3D mais forte. Alterar desliga a escala do mundo automática.
+34|Escala do mundo automática
+35|Primeira pessoa: mede a altura dos olhos no jogo e corrige mundos grandes ou pequenos demais.
+36|Travar horizonte
+37|O jogo não pode mais inclinar nem arfar a visão.
+39|Primeira pessoa: o balanço da câmera ao andar. Desligado é recomendado em VR.
+40|Ligado
+41|Mostrar HUD
+42|Os menus ficam sempre visíveis.
+43|HUD segue a visão
+44|Ligado: o HUD acompanha sua cabeça sem atraso. Desligado: fica parado no ambiente. Posição do jogo: do tamanho e no lugar em que o jogo o desenha, para que os marcadores fiquem exatamente sobre os objetos do mundo.
+45|Posição do jogo
+46|Curvatura
+47|Curva o painel do HUD ao seu redor. Em 70 % cada ponto fica à mesma distância.
+48|Tamanho
+49|Tamanho do painel do HUD.
+50|Altura
+51|Centro do painel do HUD acima dos olhos.
+52|Distância
+53|Distância do painel do HUD.
+54|Efeitos
+55|Desligado é recomendado em VR. Ligado: vale a configuração do jogo.
+56|Tremor de câmera
+57|Desligado: tremores fortes da câmera (batidas, explosões, terremotos) são suavizados. Em VR eles causam imagens duplas.
+58|Sobreposições de tela
+59|Escurecimentos, máscaras e molduras que um jogo coloca sobre a tela inteira, no HUD ou como efeito de câmera.
+60|Padrão do jogo
+61|Arma
+62|Arma na mão principal
+63|Ligado: a arma segue a mão principal. Desligado: fica onde o jogo a mostra.
+64|Tamanho automático
+65|Corrige armas e braços que o jogo coloca minúsculos ou enormes diante da câmera.
+66|Ocultar braço direito
+67|A mão direita também. Um modelo com os dois braços numa peça só some se ambos estiverem ligados.
+68|Ocultar braço esquerdo
+69|Os braços do jogo mantêm a própria pose na arma. Ocultos, o controle segura a arma sozinho.
+70|Tamanho da arma e dos braços na mão. Alterar desliga o tamanho automático.
+71|Deslocamento de altura
+72|Move a arma na mão.
+73|Deslocamento lateral
+74|Deslocamento de profundidade
+75|Mira
+76|Mostrar
+77|A mira fica no mundo onde o tiro acerta.
+78|Sempre
+79|Nunca
+80|Ao mirar (LT)
+81|Ao andar
+82|Parado
+83|Forma
+84|Forma da mira no mundo.
+85|Anel + ponto
+86|Anel
+87|Ponto
+88|Cruz
+89|Mira do jogo
+90|A mira plana do jogo fica no lugar errado em VR.
+91|Tamanho da mira no mundo.
+92|Cor
+93|Cor da mira no mundo. Uma borda escura a mantém visível em fundos claros.
+94|Branco
+95|Verde
+96|Vermelho
+97|Ciano
+98|Amarelo
+99|Magenta
+100|Controles
+101|Mão principal
+102|Troca os dois controles: mira, arma, gatilhos, A/B e X/Y, analógico de movimento e de giro. O botão Menu continua no controle esquerdo.
+103|Direita
+104|Esquerda
+105|Mirar
+106|Mão: a mão principal mira no jogo e nos menus. Cabeça: no jogo você mira com o olhar, os menus continuam com a mão.
+107|Mão
+108|Cabeça
+109|Giro
+110|Girar com o analógico direito.
+111|Em passos
+112|Suave
+113|Ângulo de giro
+114|Ângulo por passo.
+115|Velocidade de giro
+116|Velocidade do giro suave.
+117|Dispositivo de entrada
+118|O que o jogo recebe dos botões do controle.
+119|Automático
+120|Controle
+121|Teclado + mouse
+122|Tipo de jogo
+123|Mude só se o Uni2VR detectar o jogo errado. Primeira pessoa: o analógico direito gira você. Terceira pessoa: ele gira a câmera em volta do personagem.
+124|Primeira pessoa
+125|Terceira pessoa
+126|Trocar X/B
+127|Como no UEVR: B no controle é X no controle Xbox, X é B.
+128|Os dois juntos formam o direcional. Apoio do polegar: apoie o polegar nele. Gesto: segure o controle do analógico escolhido ao lado da cabeça, na altura da orelha.
+129|Apoio do polegar esquerdo
+130|Apoio do polegar direito
+131|Gesto
+132|Analógico direito
+133|Analógico esquerdo
+134|Remapear botões
+135|Qualquer botão dos controles Touch pode ser qualquer botão do controle.
+136|Mapeamento de teclado
+137|Os controles pressionam teclas e movem o mouse. O controle virtual fica desligado para o jogo. Só para jogos sem suporte a controle.
+138|Atalhos
+139|Alterna opções importantes no jogo sem abrir este menu.
+140|Esquerda: botão do controle Touch. Direita: o que o jogo recebe (nomes do Xbox).
+141|Botão do controle que o jogo recebe.
+142|Todos os nomes são os botões físicos dos controles Touch. «Remapear botões» não tem efeito aqui.
+143|Tecla ou botão do mouse que o jogo recebe.
+144|«Mover mouse» no analógico direito gira. Ao mirar com a mão, ele gira a visão como de costume.
+145|Velocidade do mouse X
+146|Para «Mover mouse».
+147|Velocidade do mouse Y
+148|Zona morta analógico esquerdo
+149|Quanto o analógico precisa se mover antes de algo acontecer.
+150|Zona morta analógico direito
+151|Pressione os dois botões juntos. Se um estiver em –, basta o outro. Nomes: controle Touch.
+152|O controle vibra brevemente após a troca. O jogo não recebe esses botões.
+153|Recentralizar
+154|Redefine a direção da visão e a posição.
+155|Recalibrar
+156|Encontra o personagem de novo, reaprende o movimento e mede a mira de novo. Após mudar os controles ou a sensibilidade do mouse, ou se a First Person View estiver no personagem errado.
+157|Sair do jogo
+158|O progresso não salvo é perdido.
+159|Sistema
+160|Manter o jogo em primeiro plano
+161|Traz a janela do jogo de volta para frente quando outra janela pega o foco. Para jogos que só aceitam entrada em primeiro plano.
+162|Congelar jogo
+163|Pausa o jogo enquanto este menu está aberto. Desligue em jogos online.
+164|Restaurar padrões
+165|Descarta todas as configurações do menu para este jogo.
+166|Desfoque de movimento
+167|Profundidade de campo
+168|Desfoque nos menus
+169|Granulação
+170|Aberração cromática
+171|Vinheta
+172|Distorção da lente
+173|TAA do jogo
+174|Reflexos em espaço de tela (SSR)
+175|Sujeira na lente
+176|Grip esquerdo
+177|Grip direito
+178|Gatilho esquerdo (LT)
+179|Gatilho direito (RT)
+180|Analógico esquerdo (L3)
+181|Analógico direito (R3)
+182|Botão Menu (curto)
+183|Direcional cima
+184|Direcional baixo
+185|Direcional esquerda
+186|Direcional direita
+187|Nada
+188|Analógico esquerdo cima
+189|Analógico esquerdo baixo
+190|Analógico esquerdo para a esquerda
+191|Analógico esquerdo para a direita
+192|Analógico direito cima
+193|Analógico direito baixo
+194|Analógico direito para a esquerda
+195|Analógico direito para a direita
+196|Mover mouse
+197|Mouse esquerdo
+198|Mouse direito
+199|Mouse do meio
+200|Mouse voltar
+201|Mouse avançar
+202|Roda para cima
+203|Roda para baixo
+204|Espaço
+229|Visão recentralizada
+230|Recalibrando: ande alguns passos com o analógico esquerdo para frente. A mira é medida depois de fechar o menu.
+231|Tem certeza? Pressione de novo.
+232|Padrões restaurados
+233|Sair? Pressione de novo. O progresso não salvo é perdido.
+234|Esta combinação pertencia a «{0}», lá agora está vazia.
+235|Personagem, movimento, mira
+236|{0} por olho
+237|(esquerda)
+238|(direita)
+239|O jogo não fechou. Pressione de novo para forçar.
+240|Botão do mouse: selecionar     Roda: rolar     Home / botão direito: fechar     Arrastar barra de título: mover
+241|Gatilho / A: selecionar     Analógicos: rolar     B: fechar     RGrip / LGrip: mover     LStick + RStick (0,5 s) / Home: abrir / fechar
+242|O Uni2VR não detecta arma nem braços no momento. Saque uma arma no jogo e mire para cima e para baixo rapidamente.
+243|Ativo no jogo, aguardando o headset
+244|Headset desconectado, aguardando
+245|No momento com o mouse: o mapeamento de teclado substitui o controle.
+246|Agora com o mouse: o jogo ainda não consultou um controle.
+247|Agora com o mouse: o analógico direito não gira a câmera deste jogo, ou gira devagar demais.
+248|Agora com o analógico direito.
+249|O Uni2VR já está em execução.
+250|Mudar para VR automaticamente
+251|Pasta de perfis
+252|Ajuda
+253|Perfis
+254|Todos os jogos (padrão)
+255|Jogo
+256|Jogável
+257|Alterado
+258|Iniciar em VR
+259|Importar
+260|Exportar
+261|Excluir
+262|Abrir
+263|Arquivo de log
+264|Desenvolvedor
+265|Aplicar a todos os jogos
+266|Procurando jogos em execução...
+267|Sair de {0}? O progresso não salvo é perdido.
+268|{0} não responde. Forçar o fechamento?
+269|Não foi possível fechar o jogo:
+270|Pronto
+271|Escolha um perfil de jogo e pressione “Iniciar em VR”, ou inicie normalmente pelo seu launcher. O Uni2VR detecta o início e muda para VR. O headset já deve estar conectado.
+272|rode na mesma placa de vídeo que o headset
+273|O jogo roda em outra placa de vídeo que não a do headset. Conecte o monitor à placa de vídeo que alimenta o headset e reinicie o jogo.
+274|seja carregado desde o início (Direct3D 9)
+275|O próprio jogo informa um erro ao iniciar.
+276|O jogo não inicia.
+277|rode com sua própria API gráfica, pois não inicia com Direct3D 11
+278|Carregando...
+279|Configurações no jogo: segure os dois analógicos por 0,5 segundo.
+280|Este jogo não oferece Direct3D 11 nem Direct3D 9. O Uni2VR não consegue exibi-lo.
+281|Tentar de novo
+282|O jogo tem proteção antitrapaça. O Uni2VR fica de fora para sua conta não ser banida.
+283|O jogo é um programa IL2CPP de 32 bits. O Uni2VR não suporta isso.
+284|O jogo parece ter suporte próprio a VR, então o Uni2VR não o assume sozinho.
+285|Assumir mesmo assim
+286|Em execução, mas ainda sem VR.
+287|Assumir agora
+288|Escolha primeiro um jogo na lista ou inicie-o.
+289|Parar nota de voz
+290|Gravar nota de voz
+291|Nenhum jogo escolhido
+292|Clique primeiro em um jogo na lista abaixo. Se ele não estiver lá, inicie-o uma vez normalmente e o Uni2VR o adiciona.
+293|Procurando o jogo nas bibliotecas da Steam...
+294|O jogo não está instalado ou não é da Steam. Inicie-o uma vez você mesmo para o Uni2VR lembrar onde ele está.
+295|Iniciando...
+296|Este não é um jogo Unity.
+297|Falha ao iniciar:
+298|desenhe de forma adequada para VR
+299|Carregando o Uni2VR...
+300|O jogo precisa reiniciar uma vez para que {0}. O progresso não salvo é perdido.
+301|Reiniciar jogo
+302|O jogo reinicia uma vez para que {0}...
+303|Perfil do Uni2VR
+304|Importar perfis
+305|O perfil {0} já existe. Substituir?
+306|Exportar perfil (não mude o nome do arquivo)
+307|Excluir o perfil {0}? Os padrões voltam a valer para o jogo.
+308|VR ativo ({0} por olho)
+309|Restaurar todas as configurações de todos os jogos? Os valores de perfis individuais permanecem.
+310|Remover todos os valores próprios deste perfil? Valerão as configurações de todos os jogos.
+311|Idioma do Uni2VR e do menu no jogo.
+312|Copia os valores deste perfil para as configurações de todos os jogos.
+313|Voltar aos padrões.
+314|Desenvolvedor: notas de voz por jogo
+315|Assumir automaticamente
+316|Gráficos legados (Direct3D 9)
+317|Configurações para todos os jogos
+318|Perfil: {0}
+319|Agora vale para todos os jogos sem valor próprio. Tamanho e deslocamentos da arma, escala do mundo e tipo de câmera ficam só neste perfil.
+320|Remover o valor próprio deste perfil. A configuração de todos os jogos volta a valer.
+321|Voltar ao valor padrão.
+322|em execução
+323|Não foi possível fechar o jogo.
+324|A pasta do jogo ainda tem a versão antiga do Uni2VR (version.dll e pasta Uni2VR). Remova-as.
+325|O Uni2VR não consegue extrair seus arquivos:
+326|A injeção está demorando demais
+327|Sem acesso ao jogo. Se ele roda como administrador, inicie o Uni2VR assim também.
+328|O jogo não carregou o Uni2VR (antivírus?)
+329|Falha na injeção, código
+330|Injeção impossível (antivírus?):
+331|Nenhum microfone encontrado (erro
+332|Não foi possível iniciar o microfone.
+333|Erro: guvr_core.dll não carrega
+334|Erro: o runtime .NET não inicia no jogo
+335|Erro ao iniciar no jogo, veja o log
+336|Erro: GUVR.Managed não carrega
+337|Erro: falta GUVR.Entry.Init
+338|Nenhum runtime Mono encontrado
+339|Jogo IL2CPP de 32 bits: não suportado
+340|Jogo IL2CPP com funções ocultas: não suportado
+341|Erro: o runtime Mono não é compatível
+342|Aguardando a janela do jogo
+343|Erro: falha no hook da janela
+344|Iniciando VR no jogo
+345|Erro: o jogo esgotou toda a memória e foi encerrado
+346|Configurações no jogo\nSegure os dois analógicos por 0,5 segundo ou pressione Home no teclado: o menu aparece também no monitor e funciona com o mouse. Tudo vale na hora e é salvo por jogo. Mudanças nesta janela também valem para o jogo em execução.\n\nTeclado no jogo\nHome = menu\nEnd = recentralizar\nPage Up, Page Down = escala do mundo\n\nControles Touch\nAnalógicos, gatilhos, A/B/X/Y como um controle Xbox, grips = LB/RB\nBotão Menu curto = Start\n\nNos menus: o controle da mão principal é o mouse, gatilho = clique, B do Xbox = voltar (X no controle), também fecha inventário e mapa\n\nEm primeira pessoa: a mão principal mira, gatilho direito/esquerdo = atirar/mirar, o analógico direito gira\n\nEm terceira pessoa: segure o gatilho esquerdo e a mão mira
+347|use Direct3D 11

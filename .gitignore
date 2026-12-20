@@ -1,0 +1,8 @@
+# build output and local data
+build/
+archive/
+savegame_backup/
+*.exe
+*.csv
+*.log
+__pycache__/

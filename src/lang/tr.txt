@@ -1,0 +1,317 @@
+1|Ekran / Görünüm
+2|Ekran
+3|Çözünürlük ölçeği
+4|%100'ün üzerinde: daha büyük işler ve temiz şekilde küçültür. Yüksek GPU yükü.
+5|Dinamik çözünürlük
+6|GPU başlığın yenileme hızını tutturamadığı sürece çözünürlüğü düşürür, sonra yeniden yükseltir.
+7|FPS göster
+8|Görüşün sol üstünde küçük yeşil kare sayacı.
+10|SMAA: keskin ve hızlı. SMAA Temporal: Uni2VR ayrıca SMAA'nın üzerine son kareleri karıştırır, merdiven, çit ve yapraklardaki titremeyi giderir, biraz daha yumuşak. Oyunun kendi TAA'sı değildir (bkz. Efektler). SMAA Temporal Sharp: daha az kare karıştırır ve daha çok keskinleştirir. Supersampling: temiz ve keskin, iki kattan fazla GPU yükü.
+11|Kapalı
+15|Keskinlik
+16|Kenarlar ve dokular için keskinleştirme filtresi.
+17|Görünüm
+19|Üçüncü şahıs oyunlar birinci şahısta: kamera karakterin kafasında durur, kafa gizlenir.
+20|Göz yüksekliği kaydırma
+21|Yalnızca First Person View ile.
+22|Göz derinliği kaydırma
+23|Boyun veya yaka engel oluyorsa öne alın.
+24|Kamera yatay kayması
+25|Görüşü oyunun kamerasına göre yana kaydırır.
+26|Kamera yükseklik kayması
+27|Görüşü oyunun kamerasına göre yukarı veya aşağı kaydırır.
+28|Kamera derinlik kayması
+29|Görüşü oyunun kamerasına göre ileri veya geri kaydırır.
+30|Nişan ışını
+31|Kumanda menülere işaret ederken çıkan mavi ışın.
+32|Dünya ölçeği
+33|Daha yüksek: dünya daha küçük, 3D etki daha güçlü görünür. Değiştirmek otomatik dünya ölçeğini kapatır.
+34|Otomatik dünya ölçeği
+35|Birinci şahıs: oyundaki göz yüksekliğini ölçer ve fazla büyük ya da küçük dünyaları düzeltir.
+36|Ufku kilitle
+37|Oyun artık görüşü yatıramaz veya eğemez.
+39|Birinci şahıs: yürürken kameranın sallanması. VR için kapalı önerilir.
+40|Açık
+41|HUD göster
+42|Menüler her zaman görünür kalır.
+43|HUD bakışı takip eder
+44|Açık: HUD başınla birlikte gecikmesiz hareket eder. Kapalı: odada sabit kalır. Oyun konumu: oyunun çizdiği boyutta ve yerde, böylece işaretler dünyadaki nesnelerin tam üstünde durur.
+45|Oyun konumu
+46|Eğrilik
+47|HUD panelini etrafında büker. %70'te her nokta aynı uzaklıktadır.
+48|Boyut
+49|HUD panelinin boyutu.
+50|Yükseklik
+51|HUD panelinin ortası göz hizasının üstünde.
+52|Mesafe
+53|HUD panelinin uzaklığı.
+54|Efektler
+55|VR için kapalı önerilir. Açık: oyunun ayarı geçerlidir.
+56|Kamera sarsıntısı
+57|Kapalı: güçlü kamera sarsıntıları (çarpışma, patlama, deprem) yumuşatılır. VR'da çift görüntüye yol açarlar.
+58|Ekran kaplamaları
+59|Bir oyunun tüm ekranın üzerine HUD'da veya kamera efekti olarak koyduğu karartma, maske ve çerçeveler.
+60|Oyun varsayılanı
+61|Silah
+62|Silah ana elde
+63|Açık: silah ana eli izler. Kapalı: oyunun gösterdiği yerde kalır.
+64|Otomatik boyut
+65|Oyunun kameranın önüne minicik ya da dev gibi koyduğu silah ve kolları düzeltir.
+66|Sağ kolu gizle
+67|Sağ eli de. İki kolu tek parçada olan bir model yalnızca ikisi de açıksa kaybolur.
+68|Sol kolu gizle
+69|Oyunun kolları silahta kendi duruşunu korur. Gizlenince silahı yalnızca kumanda tutar.
+70|Eldeki silah ve kolların boyutu. Değiştirmek otomatik boyutu kapatır.
+71|Yükseklik kaydırma
+72|Silahı elde kaydırır.
+73|Yanal kaydırma
+74|Derinlik kaydırma
+75|Nişangâh
+76|Göster
+77|Nişangâh dünyada atışın gideceği yerde durur.
+78|Her zaman
+79|Asla
+80|Nişan alırken (LT)
+81|Yürürken
+82|Dururken
+83|Şekil
+84|Nişangâhın dünyadaki şekli.
+85|Halka + nokta
+86|Halka
+87|Nokta
+88|Artı
+89|Oyunun nişangâhı
+90|Oyunun düz nişangâhı VR'da yanlış yerde durur.
+91|Nişangâhın dünyadaki boyutu.
+92|Renk
+93|Dünyadaki nişangahın rengi. Koyu kenar onu açık zeminde görünür tutar.
+94|Beyaz
+95|Yeşil
+96|Kırmızı
+97|Camgöbeği
+98|Sarı
+99|Macenta
+100|Kontroller
+101|Ana el
+102|İki kumandayı değiştirir: nişan, silah, tetikler, A/B ve X/Y, yürüme ve dönüş çubuğu. Menü düğmesi sol kumandada kalır.
+103|Sağ
+104|Sol
+105|Nişan
+106|El: ana el oyunda ve menülerde nişan alır. Kafa: oyunda bakışınla nişan alırsın, menüler yine elle kullanılır.
+107|El
+108|Kafa
+109|Dönüş
+110|Sağ çubukla dönüş.
+111|Adımlı
+112|Akıcı
+113|Dönüş açısı
+114|Adım başına açı.
+115|Dönüş hızı
+116|Akıcı dönüşün hızı.
+117|Giriş aygıtı
+118|Oyunun kumanda düğmelerinden ne aldığı.
+119|Otomatik
+120|Oyun kumandası
+121|Klavye + fare
+122|Oyun türü
+123|Yalnızca Uni2VR oyunu yanlış tanırsa değiştir. Birinci şahıs: sağ çubuk seni döndürür. Üçüncü şahıs: kamerayı karakterin etrafında döndürür.
+124|Birinci şahıs
+125|Üçüncü şahıs
+126|X/B değiştir
+127|UEVR'daki gibi: kumandadaki B, Xbox kumandasında X'tir, X ise B'dir.
+128|İkisi birlikte D-Pad'i oluşturur. Başparmak desteği: başparmağını üzerine koy. Hareket: seçilen çubuğun kumandasını başının yanında, kulak hizasında tut.
+129|Sol başparmak desteği
+130|Sağ başparmak desteği
+131|Hareket
+132|Sağ çubuk
+133|Sol çubuk
+134|Düğme atama
+135|Touch kumandalarının her düğmesi herhangi bir kumanda düğmesi olabilir.
+136|Klavye atama
+137|Kumandalar tuşlara basar ve fareyi hareket ettirir. Oyun için kumanda kapalıdır. Yalnızca kumanda desteği olmayan oyunlar için.
+138|Kısayollar
+139|Bu menüyü açmadan oyunda önemli seçenekleri değiştirir.
+140|Sol: Touch kumanda düğmesi. Sağ: oyunun aldığı (Xbox adları).
+141|Oyunun aldığı kumanda düğmesi.
+142|Tüm adlar Touch kumandalarındaki gerçek düğmelerdir. «Düğme atama» burada etkili değildir.
+143|Oyunun aldığı tuş veya fare düğmesi.
+144|Sağ çubuktaki «Fareyi hareket ettir» döndürür. Elle nişan alırken görüşü her zamanki gibi döndürür.
+145|Fare hızı X
+146|«Fareyi hareket ettir» için.
+147|Fare hızı Y
+148|Sol çubuk ölü bölgesi
+149|Bir şey olmadan önce çubuğun ne kadar oynaması gerektiği.
+150|Sağ çubuk ölü bölgesi
+151|İki düğmeye birlikte bas. Biri – ise diğeri yeterlidir. Adlar: Touch kumanda.
+152|Kumanda geçişten sonra kısa titrer. Oyun bu düğmeleri almaz.
+153|Yeniden ortala
+154|Bakış yönünü ve konumu sıfırlar.
+155|Yeniden kalibre et
+156|Karakteri yeniden bulur, yürümeyi yeniden öğrenir ve nişan almayı yeniden ölçer. Tuş atamalarını veya fare hassasiyetini değiştirdikten sonra ya da First Person View yanlış karakterdeyse.
+157|Oyundan çık
+158|Kaydedilmemiş ilerleme kaybolur.
+159|Sistem
+160|Oyun her zaman önde
+161|Başka bir pencere odağı alınca oyun penceresini yeniden öne getirir. Yalnızca ön plandayken giriş kabul eden oyunlar için.
+162|Oyunu dondur
+163|Bu menü açıkken oyunu duraklatır. Çevrim içi oyunlarda kapat.
+164|Varsayılana sıfırla
+165|Bu oyun için tüm menü ayarlarını atar.
+166|Hareket bulanıklığı
+167|Alan derinliği
+168|Menü bulanıklığı
+169|Film greni
+170|Renk sapması
+171|Vinyet
+172|Lens bozulması
+173|Oyunun TAA'sı
+174|Ekran uzayı yansımaları (SSR)
+175|Lens kiri
+176|Sol kavrama
+177|Sağ kavrama
+178|Sol tetik (LT)
+179|Sağ tetik (RT)
+180|Sol çubuk (L3)
+181|Sağ çubuk (R3)
+182|Menü düğmesi (kısa)
+183|D-Pad yukarı
+184|D-Pad aşağı
+185|D-Pad sol
+186|D-Pad sağ
+187|Yok
+188|Sol çubuk yukarı
+189|Sol çubuk aşağı
+190|Sol çubuk sola
+191|Sol çubuk sağa
+192|Sağ çubuk yukarı
+193|Sağ çubuk aşağı
+194|Sağ çubuk sola
+195|Sağ çubuk sağa
+196|Fareyi hareket ettir
+197|Sol fare
+198|Sağ fare
+199|Orta fare
+200|Fare geri
+201|Fare ileri
+202|Tekerlek yukarı
+203|Tekerlek aşağı
+204|Boşluk
+229|Görüş ortalandı
+230|Yeniden kalibrasyon: sol çubuğu ileri tutarak birkaç adım yürü. Nişan, menü kapandıktan sonra ölçülür.
+231|Emin misin? Tekrar bas.
+232|Varsayılanlar geri yüklendi
+233|Çıkılsın mı? Tekrar bas. Kaydedilmemiş ilerleme kaybolur.
+234|Bu kombinasyon «{0}» seçeneğine aitti, orada artık boş.
+235|Karakter, hareket, nişan
+236|Göz başına {0}
+237|(sol)
+238|(sağ)
+239|Oyun kapanmadı. Zorlamak için tekrar bas.
+240|Fare tuşu: seç     Tekerlek: kaydır     Home / sağ tuş: kapat     Başlık çubuğunu sürükle: taşı
+241|Tetik / A: seç     Çubuklar: kaydır     B: kapat     RGrip / LGrip: taşı     LStick + RStick (0,5 sn) / Home: aç / kapat
+242|Uni2VR şu anda silah veya kol görmüyor. Oyunda bir silah çek ve kısaca yukarı aşağı nişan al.
+243|Oyunda etkin, başlık bekleniyor
+244|Başlık bağlantısı kesildi, bekleniyor
+245|Şu an fareyle: klavye eşlemesi gamepad'in yerini alıyor.
+246|Şu anda fareyle: oyun henüz kumanda sorgulamadı.
+247|Şu anda fareyle: sağ çubuk bu oyunun kamerasını döndürmüyor ya da çok yavaş döndürüyor.
+248|Şu anda sağ çubukla.
+249|Uni2VR zaten çalışıyor.
+250|Otomatik VR'a geç
+251|Profil klasörü
+252|Yardım
+253|Profiller
+254|Tüm oyunlar (varsayılan)
+255|Oyun
+256|Oynanabilirlik
+257|Değiştirildi
+258|VR'da başlat
+259|İçe aktar
+260|Dışa aktar
+261|Sil
+262|Aç
+263|Günlük dosyası
+264|Geliştirici
+265|Tüm oyunlara uygula
+266|Çalışan oyunlar aranıyor...
+267|{0} kapatılsın mı? Kaydedilmemiş ilerleme kaybolur.
+268|{0} yanıt vermiyor. Kapatma zorlansın mı?
+269|Oyun kapatılamıyor:
+270|Hazır
+271|Bir oyun profili seç ve “VR'da başlat”a bas ya da oyunu başlatıcından normal şekilde başlat. Uni2VR başlangıcı algılar ve VR'a geçirir. Başlık zaten bağlı olmalı.
+272|başlıkla aynı ekran kartında çalışsın
+273|Oyun başlıktan farklı bir ekran kartında çalışıyor. Monitörü başlığı besleyen ekran kartına bağla ve oyunu yeniden başlat.
+274|baştan itibaren yüklensin (Direct3D 9)
+275|Oyun başlarken kendisi bir hata bildiriyor.
+276|Oyun başlamıyor.
+277|kendi grafik API'siyle çalışsın, çünkü Direct3D 11 ile başlamıyor
+278|Yükleniyor...
+279|Oyun içi ayarlar: iki çubuğu 0,5 saniye basılı tut.
+280|Bu oyun ne Direct3D 11 ne de Direct3D 9 sunuyor. Uni2VR onu gösteremez.
+281|Tekrar dene
+282|Oyunda hile koruması var. Hesabın yasaklanmasın diye Uni2VR uzak duruyor.
+283|Oyun 32 bit IL2CPP programı. Uni2VR bunu desteklemiyor.
+284|Oyunun kendi VR desteği var gibi görünüyor, bu yüzden Uni2VR kendiliğinden devralmıyor.
+285|Yine de devral
+286|Çalışıyor, ama henüz VR olmadan.
+287|Şimdi devral
+288|Önce listeden bir oyun seç ya da başlat.
+289|Sesli notu durdur
+290|Sesli not kaydet
+291|Oyun seçilmedi
+292|Önce aşağıdaki listeden bir oyuna tıkla. Listede yoksa bir kez normal şekilde başlat, Uni2VR ekler.
+293|Oyun Steam kütüphanelerinde aranıyor...
+294|Oyun kurulu değil veya Steam'den değil. Uni2VR yerini hatırlasın diye bir kez kendin başlat.
+295|Başlatılıyor...
+296|Bu bir Unity oyunu değil.
+297|Başlatma başarısız:
+298|VR'a uygun şekilde çizsin
+299|Uni2VR yükleniyor...
+300|Oyunun bir kez yeniden başlaması gerekiyor, böylece {0}. Kaydedilmemiş ilerleme kaybolur.
+301|Oyunu yeniden başlat
+302|Oyun bir kez yeniden başlıyor, böylece {0}...
+303|Uni2VR profili
+304|Profilleri içe aktar
+305|{0} profili zaten var. Üzerine yazılsın mı?
+306|Profili dışa aktar (dosya adını değiştirme)
+307|{0} profili silinsin mi? Oyun için yeniden varsayılanlar geçerli olur.
+308|VR etkin (göz başına {0})
+309|Tüm oyunlar için tüm ayarlar varsayılana sıfırlansın mı? Tek tek profillerdeki değerler kalır.
+310|Bu profilin tüm kendi değerleri kaldırılsın mı? O zaman tüm oyunlar için ayarlar geçerli olur.
+311|Uni2VR'ın ve oyun içi menünün dili.
+312|Bu profilin değerlerini tüm oyunların ayarlarına kopyalar.
+313|Varsayılanlara dön.
+314|Geliştirici: oyun başına sesli notlar
+315|Otomatik devral
+316|Eski grafik (Direct3D 9)
+317|Tüm oyunlar için ayarlar
+318|Profil: {0}
+319|Artık kendi değeri olmayan tüm oyunlarda geçerli. Silah boyutu ve kaydırmaları, dünya ölçeği ve kamera türü yalnızca bu profilde kalır.
+320|Bu profilin kendi değerini kaldır. Tüm oyunlar için ayar yeniden geçerli olur.
+321|Varsayılan değere dön.
+322|çalışıyor
+323|Oyun kapatılamıyor.
+324|Oyun klasöründe hâlâ eski Uni2VR sürümü var (version.dll ve Uni2VR klasörü). Lütfen kaldır.
+325|Uni2VR dosyalarını çıkaramıyor:
+326|Enjeksiyon çok uzun sürüyor
+327|Oyuna erişim yok. Yönetici olarak çalışıyorsa Uni2VR'ı da öyle başlat.
+328|Oyun Uni2VR'ı yüklemedi (virüs koruması?)
+329|Enjeksiyon başarısız, kod
+330|Enjeksiyon mümkün değil (virüs koruması?):
+331|Mikrofon bulunamadı (hata
+332|Mikrofon başlatılamıyor.
+333|Hata: guvr_core.dll yüklenmiyor
+334|Hata: .NET çalışma zamanı oyunda başlamıyor
+335|Oyunda başlatma hatası, günlüğe bak
+336|Hata: GUVR.Managed yüklenmiyor
+337|Hata: GUVR.Entry.Init eksik
+338|Mono çalışma zamanı bulunamadı
+339|32 bit IL2CPP oyunu: desteklenmiyor
+340|Gizli işlevli IL2CPP oyunu: desteklenmiyor
+341|Hata: Mono çalışma zamanı uymuyor
+342|Oyun penceresi bekleniyor
+343|Hata: pencere kancası başarısız
+344|Oyunda VR başlatılıyor
+345|Hata: oyun tüm belleği tüketti ve kapatıldı
+346|Oyun içi ayarlar\nİki çubuğu 0,5 saniye basılı tut veya klavyede Home'a bas: menü monitörde de görünür ve fareyle kullanılır. Her şey hemen geçerli olur ve oyun başına kaydedilir. Bu penceredeki değişiklikler çalışan oyunda da geçerlidir.\n\nOyunda klavye\nHome = menü\nEnd = yeniden ortala\nPage Up, Page Down = dünya ölçeği\n\nTouch kumandaları\nÇubuklar, tetikler, A/B/X/Y Xbox kumandası gibi, kavramalar = LB/RB\nMenü düğmesi kısa = Start\n\nMenülerde: ana elin kumandası faredir, tetik = tıklama, Xbox B = geri (kumandada X), envanteri ve haritayı da kapatır\n\nBirinci şahısta: ana el nişan alır, sağ/sol tetik = ateş/nişan, sağ çubuk döndürür\n\nÜçüncü şahısta: sol tetiği basılı tut, el nişan alır
+347|Direct3D 11 kullansın
