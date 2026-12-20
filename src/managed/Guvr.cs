@@ -670,7 +670,12 @@ namespace GUVR
         // Some games keep their UI camera disabled and draw it by hand, often in the middle of the main camera's image effects. Caught drawing to the screen once, it draws to the panel from then on.
         readonly List<Camera> byHand = new List<Camera>();
         static bool PureUi(Camera c) { return (c.cullingMask == 0 || c.cullingMask == UiLayerMask) && (c.clearFlags == CameraClearFlags.Depth || c.clearFlags == CameraClearFlags.Nothing); }   // others are helpers for lights, maps, reflections
-        int leaks; bool rectFails; public void SeenRendering(Camera c) { if (rendering && !twinDraw) { Twins.Inside(c); InnerFit(c); } if (c == waker) { if (c != null) WakeCams(); return; } if (byRect && !rendering && paused.Contains(c) && ++leaks > 3 && !rectFails) { rectFails = true; Log("this Unity draws cameras without a picture area, they are switched off instead"); } if (c.enabled || c == uiCam || c.targetTexture != null || !PureUi(c) || paused.Contains(c) || world.Exists(delegate(Shot s) { return s.cam == c; }) || byHand.Contains(c)) return; byHand.Add(c); Log("UI camera drawn by hand: " + c.name); }
+        // Some games switch their world camera off and draw it from a script into a picture of the screen's size, which an effect then lays on the screen (The Signal From Tölva).
+        // Uni2VR only took cameras that are switched on, so the eyes stayed black. Seen drawing like that, the camera counts for the eyes as well.
+        readonly Dictionary<Camera, int> scriptDrawn = new Dictionary<Camera, int>();
+        void ScriptDraws(Camera c) { RenderTexture t = c.targetTexture; if (t == null || t.width < Screen.width / 2 || t.height < Screen.height / 2 || c.cullingMask == 0 || IsUi(c)) return; if (!scriptDrawn.ContainsKey(c)) Log("the game draws " + c.name + " itself while it is switched off (into " + t.width + "x" + t.height + "): the eyes draw it too"); scriptDrawn[c] = Time.frameCount; }
+        bool ScriptDrawn(Camera c) { int f; return c != null && !c.enabled && scriptDrawn.TryGetValue(c, out f) && Time.frameCount - f < 10 && c.gameObject.activeInHierarchy; }
+        int leaks; bool rectFails; public void SeenRendering(Camera c) { if (c != null && !c.enabled && !rendering && c != waker && c != uiCam) ScriptDraws(c); if (rendering && !twinDraw) { Twins.Inside(c); InnerFit(c); } if (c == waker) { if (c != null) WakeCams(); return; } if (byRect && !rendering && paused.Contains(c) && ++leaks > 3 && !rectFails) { rectFails = true; Log("this Unity draws cameras without a picture area, they are switched off instead"); } if (c.enabled || c == uiCam || c.targetTexture != null || !PureUi(c) || paused.Contains(c) || world.Exists(delegate(Shot s) { return s.cam == c; }) || byHand.Contains(c)) return; byHand.Add(c); Log("UI camera drawn by hand: " + c.name); }
         void FindIdleCams() { foreach (Camera c in FindObjectsOfType<Camera>()) if (!c.enabled && c != uiCam && c.targetTexture == null && PureUi(c)) Hook(c); byHand.RemoveAll(delegate(Camera c) { return c == null; }); }
         void ByHand(RenderTexture t) { foreach (Camera c in byHand) if (c != null && !c.enabled) c.targetTexture = t; }
         // must stay the last component of the camera
@@ -995,11 +1000,11 @@ namespace GUVR
         void ShowAgain() { foreach (Behaviour b in shownBy) if (b != null) b.enabled = true; foreach (Renderer r in shownOn) if (r != null) r.enabled = true; shownBy.Clear(); shownOn.Clear(); }
         void Collect()
         {
-            world.Clear(); ui.Clear(); glass.Clear(); Camera[] all = Camera.allCameras; bool changed = false; int sig = all.Length;
+            world.Clear(); ui.Clear(); glass.Clear(); Camera[] all = Camera.allCameras; if (scriptDrawn.Count > 0) { List<Camera> more = new List<Camera>(all); foreach (Camera h in scriptDrawn.Keys) if (ScriptDrawn(h) && !more.Contains(h)) more.Add(h); all = more.ToArray(); } bool changed = false; int sig = all.Length;
             for (int i = 1; i < all.Length; i++) { Camera c = all[i]; int k = i; while (k > 0 && all[k - 1].depth > c.depth) { all[k] = all[k - 1]; k--; } all[k] = c; }   // stable, unlike Array.Sort: equal depths keep their order
             foreach (Camera c in all)
             {
-                if (c == null || c == uiCam || c.targetTexture != null || c.cullingMask == 0) continue; /* mask 0: letterbox/clear-only cameras */ bool isUi = IsUi(c) || canvasCams.Contains(c); if (isUi && Flares(c)) continue;
+                if (c == null || c == uiCam || (c.targetTexture != null && !ScriptDrawn(c)) || c.cullingMask == 0) continue; /* mask 0: letterbox/clear-only cameras */ bool isUi = IsUi(c) || canvasCams.Contains(c); if (isUi && Flares(c)) continue;
                 if (isUi) { ui.Add(c); continue; }
                 Shot s = MakeShot(c);
                 // a menu camera with a background of its own between two 3D cameras: on the screen it lies behind the later one, on the panel it would be a wall in front of it
