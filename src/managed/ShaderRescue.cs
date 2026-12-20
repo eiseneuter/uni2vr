@@ -68,7 +68,7 @@ namespace GUVR
         public static void Scan()
         {
             if (Time.unscaledTime < next || !Cfg.B("ShaderRescue", true)) return; next = Time.unscaledTime + 2f; try { ReadLog(); } catch (Exception e) { next = float.MaxValue; Native.guvr_log("shader rescue: " + e.Message); return; } if (broken.Count == 0) return; Sweep();
-            foreach (Renderer r in UnityEngine.Object.FindObjectsOfType<Renderer>()) foreach (Material m in r.sharedMaterials)
+            foreach (Renderer r in UnityEngine.Object.FindObjectsOfType<Renderer>()) foreach (Material m in Bare.Shared(r))
             {
                 if (m == null || m.shader == null || done.ContainsKey(m.GetInstanceID())) continue; done[m.GetInstanceID()] = true; string n = m.shader.name; if (!broken.ContainsKey(n) || !m.HasProperty("_MainTex")) continue;
                 Shader s = Pick(r, m); if (!told.ContainsKey(n)) { told[n] = true; Native.guvr_log("shader without Direct3D 11 version: " + n + " -> " + (s == null ? "no replacement in this game" : s.name)); }

@@ -16,7 +16,7 @@ namespace GUVR
         // The eyes see about twice the angle of the flat picture, so Unity would pick the coarse models at half the distance
         public static void Lod()
         {
-            float now = QualitySettings.lodBias; if (now == lodOurs) return; QualitySettings.lodBias = now * 2; lodOurs = QualitySettings.lodBias;
+            float now = Bare.LodBias; if (now == lodOurs) return; Bare.LodBias = now * 2; lodOurs = Bare.LodBias;
         }
         static int Level { get { return (int)Cfg.F("ShadowQuality", 1); } }   // 0 as in the game, 1 fine, 2 very fine
 
@@ -24,7 +24,7 @@ namespace GUVR
         {
             try { Builtin(); } catch (Exception e) { Once("shadows: " + e.Message); }
             try { Pipeline(); } catch (Exception e) { Once("render pipeline: " + e.Message); }
-            if (QualitySettings.anisotropicFiltering != AnisotropicFiltering.ForceEnable) { QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable; Once("textures at flat angles: sharp"); }
+            if (Bare.Aniso != AnisotropicFiltering.ForceEnable) { Bare.Aniso = AnisotropicFiltering.ForceEnable; Once("textures at flat angles: sharp"); }
         }
         public static void ScanTrees() { try { if (Cfg.B("FullTrees", true)) Trees.Scan(); } catch (Exception) { } }   // games without terrain do not ship the class
         static readonly List<string> said = new List<string>(); static void Once(string s) { if (said.Contains(s)) return; said.Add(s); Native.guvr_log(s); }
@@ -33,7 +33,7 @@ namespace GUVR
         static void Builtin()
         {
             // "close fit" squeezes the shadow map around the view of each eye: edges crawl, and differently left and right
-            if (QualitySettings.shadowProjection != ShadowProjection.StableFit) QualitySettings.shadowProjection = ShadowProjection.StableFit;
+            if (Bare.ShadowFit != ShadowProjection.StableFit) Bare.ShadowFit = ShadowProjection.StableFit;
             if (Level > 0 && res != null && res.CanWrite && Convert.ToInt32(res.GetValue(null, null)) < 3) { res.SetValue(null, Ty.Enum(res.PropertyType, 3), null); Once("shadow resolution: very high"); }
             if (Time.unscaledTime < nextLights) return; nextLights = Time.unscaledTime + 4;
             foreach (Light l in UnityEngine.Object.FindObjectsOfType<Light>())
@@ -64,7 +64,7 @@ namespace GUVR
         public static int Samples(Camera c)
         {
             try { object a = Asset(); if (a != null) { if (Ty.Of(a).Name != "UniversalRenderPipelineAsset") return 1; object v = Get(a, "m_MSAA"); return v is string ? 1 : Convert.ToInt32(v); } } catch (Exception) { return 1; }
-            return c.actualRenderingPath == RenderingPath.Forward || c.actualRenderingPath == RenderingPath.VertexLit ? Mathf.Max(1, QualitySettings.antiAliasing) : 1;
+            return Bare.ActualPath(c) == RenderingPath.Forward || Bare.ActualPath(c) == RenderingPath.VertexLit ? Mathf.Max(1, QualitySettings.antiAliasing) : 1;
         }
         static object Get(object o, string n) { FieldInfo f = Field(o, n); return f == null ? "-" : f.GetValue(o); }
         static FieldInfo Field(object o, string n) { for (Type t = Ty.Of(o); t != null; t = t.BaseType) { FieldInfo f = t.GetField(n, All | BindingFlags.DeclaredOnly); if (f != null) return f; } return null; }
@@ -82,6 +82,9 @@ namespace GUVR
         static readonly List<Terrain> grass = new List<Terrain>(); static readonly List<TerrainData> stood = new List<TerrainData>(); static bool told, looked, toldAfs; static Type afs; static FieldInfo afsTilt;
         // Debug: what kind of trees does the scene have?
         public static void Tell() { foreach (Terrain t in UnityEngine.Object.FindObjectsOfType<Terrain>()) { string s = ""; foreach (TreePrototype p in t.terrainData.treePrototypes) if (p.prefab != null) { s += " [" + p.prefab.name; foreach (Renderer r in p.prefab.GetComponentsInChildren<Renderer>(true)) s += " " + Ty.Of(r).Name + (r.sharedMaterial != null && r.sharedMaterial.shader != null ? ":" + r.sharedMaterial.shader.name : ""); s += "]"; } Native.guvr_log("  terrain " + t.name + " at " + t.transform.position + " trees " + t.terrainData.treeInstances.Length + " to " + t.treeDistance + ", pictures from " + t.treeBillboardDistance + ", models " + t.treeMaximumFullLODCount + ", grass to " + t.detailObjectDistance + s); } }
+#if !IL2CPP
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void StillGrass(Terrain t) { stood.Add(t.terrainData); DetailPrototype[] ps = t.terrainData.detailPrototypes; int n = 0; foreach (DetailPrototype p in ps) if (p.renderMode == DetailRenderMode.GrassBillboard) { p.renderMode = DetailRenderMode.Grass; n++; } if (n > 0) { t.terrainData.detailPrototypes = ps; Native.guvr_log("grass no longer turns with the head (" + n + " kinds)"); } }
+#endif
         public static void Scan()
         {
             // Advanced Foliage Shader, a common add-on, leans its tree pictures towards the camera on purpose
@@ -92,7 +95,7 @@ namespace GUVR
                 float g = t.detailObjectDistance; if (g > 1 && g < 100 && !grass.Contains(t)) { grass.Add(t); t.detailObjectDistance = Mathf.Min(g * 2, 100); Native.guvr_log("grass appears at " + (int)t.detailObjectDistance + " instead of " + (int)g); }
 #if !IL2CPP
                 // Billboard grass turns to face the camera: in VR every blade swings round with the head. Standing grass keeps its place.
-                if (Cfg.B("StillGrass", true) && t.terrainData != null && !stood.Contains(t.terrainData)) { stood.Add(t.terrainData); DetailPrototype[] ps = t.terrainData.detailPrototypes; int n = 0; foreach (DetailPrototype p in ps) if (p.renderMode == DetailRenderMode.GrassBillboard) { p.renderMode = DetailRenderMode.Grass; n++; } if (n > 0) { t.terrainData.detailPrototypes = ps; Native.guvr_log("grass no longer turns with the head (" + n + " kinds)"); } }
+                if (Cfg.B("StillGrass", true) && t.terrainData != null && !stood.Contains(t.terrainData)) try { StillGrass(t); } catch (Exception) { stood.Add(t.terrainData); }   /* a game without terrain grass in its C# */
 #endif
                 float want = Mathf.Min(t.treeDistance, Cfg.F("TreeDistance", 2000)); if (t.treeBillboardDistance >= want - .5f && t.treeMaximumFullLODCount >= 5000) continue;
                 if (!told) { told = true; Native.guvr_log("terrain trees: real models up to " + (int)want + " instead of " + (int)t.treeBillboardDistance + " (max " + t.treeMaximumFullLODCount + ")"); } t.treeBillboardDistance = want; t.treeMaximumFullLODCount = 5000;

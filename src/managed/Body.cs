@@ -30,7 +30,7 @@ namespace GUVR
         static float Flatly(Vector3 v) { v.y = 0; return v.magnitude; }
         public static bool On { get { return Cfg.B("BodyView", false); } }
 
-        public static bool Marked(Transform t) { for (; t != null; t = t.parent) { string n = t.name.ToLowerInvariant(); if (t.tag == "Player" || n.Contains("player") || n.Contains("hero") || n.Contains("protagonist")) return true; } return false; }
+        public static bool Marked(Transform t) { for (; t != null; t = t.parent) { string n = t.name.ToLowerInvariant(); if (Bare.Tag(t.gameObject) == "Player" || n.Contains("player") || n.Contains("hero") || n.Contains("protagonist")) return true; } return false; }
         static int Depth(Transform t) { int d = 0; for (; t != null; t = t.parent) d++; return d; }
         static Transform HeadOf(SkinnedMeshRenderer r, Animator a)
         {

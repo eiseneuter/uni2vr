@@ -16,7 +16,7 @@ namespace GUVR
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] static extern void guvr_queue_event(int slot);
         public static void Submit(IntPtr e, int slot) { guvr_queue_event(slot); }
 #else
-        public static void Submit(IntPtr e, int slot) { GL.IssuePluginEvent(e, slot); }
+        public static void Submit(IntPtr e, int slot) { Bare.PluginEvent(e, slot); }
 #endif
         [DllImport(D, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)] public static extern void guvr_log(string s);
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_init(int simulate);
@@ -94,7 +94,7 @@ namespace GUVR
     {
         static readonly Dictionary<string, string> V = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         static string[] files = new string[0]; static long stamp; static string own;
-        static long Stamp() { long t = 0; foreach (string p in files) t = t * 31 + (File.Exists(p) ? File.GetLastWriteTimeUtc(p).Ticks : 1); return t; }
+        static long Stamp() { long t = 0; foreach (string p in files) t = t * 31 + (Disk.Exists(p) ? Disk.Changed(p) : 1); return t; }
         // later files win: general settings, shipped knowledge about a game, the user's own values for a game
         public static void Open(string root, string game) { own = Path.Combine(Path.Combine(root, "games"), game + ".ini"); files = new[] { Path.Combine(root, "settings.ini"), Path.Combine(Path.Combine(root, "rules"), game + ".ini"), own }; Reload(); }
         public static void Save(string k, string v) { Set(k, v); Flush(); }
@@ -109,9 +109,9 @@ namespace GUVR
         {
             try
             {
-                List<string> l = File.Exists(own) ? new List<string>(File.ReadAllLines(own)) : new List<string>();
+                string[] was = Disk.Lines(own); List<string> l = was != null ? new List<string>(was) : new List<string>();
                 foreach (string key in keys) { string k = key; l.RemoveAll(delegate(string x) { return x.Trim().StartsWith(k + "=", StringComparison.OrdinalIgnoreCase); }); if (keep) l.Add(k + "=" + V[k]); }
-                Directory.CreateDirectory(Path.GetDirectoryName(own)); bool seen = Stamp() == stamp; File.WriteAllLines(own, l.ToArray()); if (seen) stamp = Stamp(); return true;
+                Disk.MakeDir(Path.GetDirectoryName(own)); bool seen = Stamp() == stamp; if (!Disk.WriteLines(own, l.ToArray())) { Native.guvr_log("save: " + own + " cannot be written"); return false; } if (seen) stamp = Stamp(); return true;
             }
             catch (IOException e) { Native.guvr_log("save: " + e.Message); return false; }
         }
@@ -125,8 +125,8 @@ namespace GUVR
         public static string[] List(string k) { return S(k, "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries); }
         static void Load(string file)
         {
-            if (!File.Exists(file)) return;
-            foreach (string raw in File.ReadAllLines(file))
+            string[] all = Disk.Lines(file); if (all == null) return;
+            foreach (string raw in all)
             {
                 string l = raw.Trim(); int i = l.IndexOf('=');
                 if (l.Length == 0 || l[0] == ';' || l[0] == '[' || i < 1) continue;
@@ -151,6 +151,7 @@ namespace GUVR
             Cfg.Open(Marshal.PtrToStringUni(Native.guvr_root()), Marshal.PtrToStringUni(Native.guvr_game()));
             Native.guvr_init(Native.guvr_simulate());
             Native.guvr_log("Unity " + Application.unityVersion + ", " + SystemInfo.graphicsDeviceVersion + ", color space " + QualitySettings.activeColorSpace);
+            try { Stripped.Check(); } catch (Exception e) { Native.guvr_log("stripping check: " + e.Message); }
             string dx = SystemInfo.graphicsDeviceVersion; Dx11 = dx.StartsWith("Direct3D 11"); { /* Unity 5.5 and later keep depth reversed on Direct3D 11: near planes close to the eye cost no precision there */ string[] ver = Application.unityVersion.Split('.'); int ma = 0, mi = 0; if (ver.Length > 1) { int.TryParse(ver[0], out ma); int.TryParse(ver[1], out mi); } RevZ = Dx11 && (ma > 5 || ma == 5 && mi >= 5); } if (!Dx11 && !dx.StartsWith("Direct3D 9")) { Native.guvr_log("needs Direct3D 11 or 9"); Native.guvr_status("NEED_D3D11"); return; }
             if (!Dx11 && Native.guvr_was_early() == 0 && Cfg.B("Early9", true)) { Native.guvr_log("Direct3D 9: Uni2VR has to be there from the start"); Native.guvr_status("NEED_EARLY"); return; }
             try { InputTable.Load(); } catch (Exception e) { Native.guvr_log("input table: " + e.Message); }
@@ -175,8 +176,8 @@ namespace GUVR
 #if !IL2CPP
     // Old IMGUI interfaces draw straight to the screen: first and last OnGUI call redirect them into a texture.
     // OnGUI also is the first moment after the flat rendering: coroutines that wait for the end of the frame come later, and film sequences switch their cameras there.
-    public class GuiBegin : MonoBehaviour { void OnGUI() { if (Rig.I != null) Rig.I.ResumeFlat(); GUI.depth = int.MaxValue; if (Event.current.type == EventType.Repaint && Rig.I != null) Rig.I.BeginGui(); } }
-    public class GuiEnd : MonoBehaviour { void OnGUI() { GUI.depth = int.MinValue; if (Event.current.type == EventType.Repaint && Rig.I != null) { Rig.I.EndGui(); } } }
+    public class GuiBegin : MonoBehaviour { void OnGUI() { if (Rig.I != null) Rig.I.ResumeFlat(); Bare.GuiDepth(int.MaxValue); if (Event.current.type == EventType.Repaint && Rig.I != null) Rig.I.BeginGui(); } }
+    public class GuiEnd : MonoBehaviour { void OnGUI() { Bare.GuiDepth(int.MinValue); if (Event.current.type == EventType.Repaint && Rig.I != null) { Rig.I.EndGui(); } } }
 
 #else
     public class RigBase
@@ -315,7 +316,7 @@ namespace GUVR
                     Count(); if (centerAt > 0 && Time.unscaledTime > centerAt) { centerAt = 0; haveCenter = false; } if (!haveCenter) { Recenter(); if (ctl.menu.open) ctl.menu.Place(); } CheckEyes(); Cfg.FlushLater(); RunJobs();
                     Collect(); int ms = MainShot(); bool w3 = ms >= 0; if (w3 && main != world[ms].cam) { main = world[ms].cam; ctl.Reset(); sameView = 0; foreach (Job j in jobs) j.next = 0; burst = true; Person(); }
                     mainYaw = w3 ? Yaw(world[ms].rot) : 0; if (!ctl.firstPerson && ms >= 0) Body.Watch(ctl.Walking, world[ms].real, Time.unscaledDeltaTime); ctl.Update(w3, w3 ? world[ms].real : Vector3.zero, w3 ? world[ms].rot : Quaternion.identity, ctl.viewYaw + Mathf.DeltaAngle(centerYaw, Yaw(HeadRot(0))), Time.unscaledDeltaTime); Lean(w3, w3 ? world[ms].rot : Quaternion.identity, Time.unscaledDeltaTime); NewInput.Frame(); Rewired.Frame(); FollowHud(); Ears.Place(ms < 0 ? Vector3.zero : bodyOn ? world[ms].pos : world[ms].real, Room() * (Head() - center) * worldScale, ToWorld(HeadRot(0)), bodyOn);
-                    string dbg = Cfg.S("Debug", "0"); if (dbg != "0" && Input.anyKeyDown) foreach (KeyCode k in new KeyCode[] { KeyCode.Return, KeyCode.Space, KeyCode.Escape, KeyCode.E, KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.JoystickButton0, KeyCode.JoystickButton7 }) if (Input.GetKeyDown(k)) Log("game sees " + k + (k == KeyCode.Mouse0 ? " at " + Input.mousePosition : "")); if (dbg != "0" && (dbg == "2" || Time.unscaledTime > nextDebug)) { nextDebug = Time.unscaledTime + .5f; Log(ctl.Debug() + (w3 ? " pos " + world[ms].pos.ToString("F2") + " cam " + world[ms].real.ToString("F2") : "") + " W=" + Input.GetKey(KeyCode.W) + " Up=" + Input.GetKey(KeyCode.UpArrow) + (Mouse.Locked ? " locked" : " free")); }
+                    string dbg = Cfg.S("Debug", "0"); if (dbg != "0" && Bare.AnyKeyDown) foreach (KeyCode k in new KeyCode[] { KeyCode.Return, KeyCode.Space, KeyCode.Escape, KeyCode.E, KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.JoystickButton0, KeyCode.JoystickButton7 }) if (Input.GetKeyDown(k)) Log("game sees " + k + (k == KeyCode.Mouse0 ? " at " + Input.mousePosition : "")); if (dbg != "0" && (dbg == "2" || Time.unscaledTime > nextDebug)) { nextDebug = Time.unscaledTime + .5f; Log(ctl.Debug() + (w3 ? " pos " + world[ms].pos.ToString("F2") + " cam " + world[ms].real.ToString("F2") : "") + " W=" + Input.GetKey(KeyCode.W) + " Up=" + Input.GetKey(KeyCode.UpArrow) + (Mouse.Locked ? " locked" : " free")); }
                     Aim(); HideUi(); NoScreen(); Alive(eye[0], ref eyePtr[0]); Alive(eye[1], ref eyePtr[1]); Alive(uiRT, ref uiPtr); Alive(uiWT, ref uiWPtr); Jitter();
                     Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff(); if (!OnScreen) Pixels.Away(uiCam, canvases); RenderUi();
                     Native.guvr_panel(ctl.cursorOn && !cursorInWorld ? 8 : 0); Native.guvr_curve(PanelRadius());
@@ -339,7 +340,7 @@ namespace GUVR
         void Job_(string n, float every, Act a) { Job j = new Job(); j.name = n; j.every = every; j.run = a; jobs.Add(j); }
         void MakeJobs()
         {
-            Job_("settings", 1, delegate { if (Cfg.Reload()) { Log("config reloaded"); ReadCfg(); } }); Job_("canvases", .5f, ScanCanvases); Job_("pixels", .3f, delegate { if (!OnScreen) Pixels.Scan(uiCam, canvases); }); Job_("twins", 1, delegate { Twins.Scan(); Twins.Hook(Hook); }); Job_("sprites", .5f, delegate { Billboards.Scan(main != null ? main.transform : null, mainYaw); }); Job_("effects", .5f, delegate { Effects.Scan(Camera.allCameras); }); Job_("menu", .3f, delegate { UiProbe.Scan(uiCam, ui, main); });
+            Job_("settings", 1, delegate { if (Cfg.Reload()) { Log("config reloaded"); ReadCfg(); } }); Job_("canvases", .5f, ScanCanvases); Job_("pixels", .3f, delegate { if (!OnScreen) Pixels.Scan(uiCam, canvases); }); Job_("twins", 1, delegate { Twins.Scan(); Twins.Hook(Hook); }); Job_("sprites", .5f, delegate { Billboards.Scan(main != null ? main.transform : null, mainYaw); }); Job_("effects", .5f, delegate { Effects.Scan(Bare.AllCameras); }); Job_("menu", .3f, delegate { UiProbe.Scan(uiCam, ui, main); });
             Job_("fields", 1, delegate
             {
                 foreach (Pin p in pinned) { p.targets.Clear(); p.targets.AddRange(FindObjectsOfType(p.type)); }
@@ -529,12 +530,12 @@ namespace GUVR
         void SaveTextures(string by)
         {
 #if !IL2CPP
-            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "guvr_tex"); System.IO.Directory.CreateDirectory(dir); RenderTexture old = RenderTexture.active; int n = 0;
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "guvr_tex"); Disk.MakeDir(dir); RenderTexture old = RenderTexture.active; int n = 0;
             foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(RenderTexture)))
             {
-                RenderTexture t = (RenderTexture)o; if (!t.IsCreated() || t.width < 8) continue; RenderTexture k = RenderTexture.GetTemporary(Mathf.Min(t.width, 700), Mathf.Min(t.height, 700), 0, RenderTextureFormat.ARGB32); Graphics.Blit(t, k); RenderTexture.active = k;
+                RenderTexture t = (RenderTexture)o; if (!t.IsCreated() || t.width < 8) continue; RenderTexture k = RenderTexture.GetTemporary(Mathf.Min(t.width, 700), Mathf.Min(t.height, 700), 0, RenderTextureFormat.ARGB32); Bare.Blit(t, k); RenderTexture.active = k;
                 Texture2D d = new Texture2D(k.width, k.height, TextureFormat.ARGB32, false); d.ReadPixels(new Rect(0, 0, k.width, k.height), 0, 0); d.Apply(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(k);
-                string f = by + "_" + (n++) + "_" + t.name + "_" + t.width + "x" + t.height + "_" + t.format + ".png"; foreach (char c in System.IO.Path.GetInvalidFileNameChars()) f = f.Replace(c, '-'); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, f), d.EncodeToPNG()); Destroy(d);
+                string f = by + "_" + (n++) + "_" + t.name + "_" + t.width + "x" + t.height + "_" + t.format + ".png"; foreach (char c in System.IO.Path.GetInvalidFileNameChars()) f = f.Replace(c, '-'); Disk.Write(System.IO.Path.Combine(dir, f), Bare.Png(d)); Destroy(d);
             }
             RenderTexture.active = old;
 #endif
@@ -547,21 +548,27 @@ namespace GUVR
         }
         string inspected = ""; void Inspect()
         {
-            string want = Cfg.S("Inspect", ""); if (want == inspected) return; inspected = want; if (want == "") return; if (want == "cameras" || want == "textures") { trace = true; return; } List<Renderer> all = new List<Renderer>(); foreach (Renderer r in FindObjectsOfType<Renderer>()) if (r.enabled && r.isVisible) all.Add(r);
+            string want = Cfg.S("Inspect", ""); if (want == inspected) return; inspected = want; if (want == "") return; if (want == "cameras" || want == "textures") { trace = true; return; } List<Renderer> all = new List<Renderer>(); foreach (Renderer r in FindObjectsOfType<Renderer>()) if (r.enabled && Bare.Visible(r)) all.Add(r);
             foreach (Canvas c in FindObjectsOfType<Canvas>()) { string s = "  canvas " + c.name + " " + c.renderMode + " cam " + (c.worldCamera != null ? c.worldCamera.name : "-") + " on " + c.enabled + " layer " + c.gameObject.layer + " at " + c.transform.position.ToString("F1") + " scale " + c.transform.lossyScale.ToString("F3") + " dist " + c.planeDistance + " order " + c.sortingOrder + (c.isRootCanvas ? " root" : "") + ":"; foreach (CanvasRenderer cr in c.GetComponentsInChildren<CanvasRenderer>()) if (s.Length < 900) s += " " + cr.name + " " + cr.GetAlpha().ToString("F1") + " " + cr.transform.position.ToString("F0"); Log(s); }
-            Log("  ui camera mask " + uiCam.cullingMask.ToString("X") + " path " + uiCam.actualRenderingPath + " size " + uiCam.orthographicSize + " rect " + uiCam.rect + " " + uiCam.pixelWidth + "x" + uiCam.pixelHeight + " at " + uiCam.transform.position + " near " + uiCam.nearClipPlane + " far " + uiCam.farClipPlane + " flags " + uiCam.clearFlags + " msaa " + QualitySettings.antiAliasing + " screen " + Screen.width + "x" + Screen.height + " rt " + uiRT.width + "x" + uiRT.height + " aspect " + uiCam.aspect + " proj " + uiCam.projectionMatrix.ToString("F3").Replace("\n", "|") + " ui cams " + ui.Count);
+            Log("  ui camera mask " + uiCam.cullingMask.ToString("X") + " path " + Bare.ActualPath(uiCam) + " size " + uiCam.orthographicSize + " rect " + uiCam.rect + " " + uiCam.pixelWidth + "x" + uiCam.pixelHeight + " at " + uiCam.transform.position + " near " + uiCam.nearClipPlane + " far " + uiCam.farClipPlane + " flags " + uiCam.clearFlags + " msaa " + QualitySettings.antiAliasing + " screen " + Screen.width + "x" + Screen.height + " rt " + uiRT.width + "x" + uiRT.height + " aspect " + uiCam.aspect + " proj " + uiCam.projectionMatrix.ToString("F3").Replace("\n", "|") + " ui cams " + ui.Count);
             Trees.Tell(); if (want != "1") { foreach (Renderer r in all) if (r.name == want) { r.enabled = false; Log("hidden: " + want); } return; }
             all.Sort(delegate(Renderer a, Renderer b) { return b.bounds.size.sqrMagnitude.CompareTo(a.bounds.size.sqrMagnitude); }); int n = 0;
-            foreach (Renderer r in all) { if (++n > 60) break; string m = ""; foreach (Material x in r.sharedMaterials) if (x != null && x.shader != null) m += " {" + x.name + " | " + x.shader.name + (x.shader.isSupported ? "" : " UNSUPPORTED") + " q" + x.renderQueue + "}"; Log("  drawn: " + r.name + " " + Ty.Of(r).Name + " layer " + r.gameObject.layer + " size " + r.bounds.size.ToString("F0") + " at " + r.bounds.center.ToString("F0") + m); }
+            foreach (Renderer r in all) { if (++n > 60) break; string m = ""; foreach (Material x in Bare.Shared(r)) if (x != null && x.shader != null) m += " {" + x.name + " | " + x.shader.name + (x.shader.isSupported ? "" : " UNSUPPORTED") + " q" + x.renderQueue + "}"; Log("  drawn: " + r.name + " " + Ty.Of(r).Name + " layer " + r.gameObject.layer + " size " + r.bounds.size.ToString("F0") + " at " + r.bounds.center.ToString("F0") + m); }
             Type g = FindType("UnityEngine.GUIElement"); if (g != null) foreach (UnityEngine.Object o in FindObjectsOfType(g)) { Component c = (Component)o; PropertyInfo t = Ty.Of(o).GetProperty("text"); Log("  old GUI: " + Ty.Of(o).Name + " " + c.name + " layer " + c.gameObject.layer + " at " + c.transform.position + (t != null ? " '" + t.GetValue(o, null) + "'" : "")); }
 #if !IL2CPP
             UsesOldGui(); string gs = ""; foreach (MonoBehaviour b in Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour))) { bool has; if (b != null && !Mine(b) && hasGui.TryGetValue(Ty.Of(b), out has) && has) gs += " " + Ty.Of(b).Name + " on " + b.name + (b.enabled && b.gameObject.activeInHierarchy ? "" : " (off)") + ";"; } Log("  scripts with OnGUI:" + gs);
             foreach (Camera c in Resources.FindObjectsOfTypeAll(typeof(Camera))) Log("  camera " + c.name + (c.enabled ? "" : " off") + (c.gameObject.activeInHierarchy ? "" : " asleep") + " mask " + c.cullingMask.ToString("X") + " depth " + c.depth + " clear " + c.clearFlags + " fov " + c.fieldOfView + (c.orthographic ? " ortho " + c.orthographicSize : "") + " rect " + c.rect + " at " + c.transform.position + " to " + (c.targetTexture == null ? "screen" : c.targetTexture.name + " " + c.targetTexture.width + "x" + c.targetTexture.height));
-            foreach (TextMesh t in Resources.FindObjectsOfTypeAll(typeof(TextMesh))) if (t.gameObject.activeInHierarchy || t.text != "") Log((t.gameObject.activeInHierarchy ? "" : "  asleep") + (t.GetComponent<Renderer>() == null || t.GetComponent<Renderer>().enabled ? "" : "  not drawn") + "  text in the world: '" + t.text + "' layer " + t.gameObject.layer + " at " + t.transform.position);
+            try { WorldTexts(); } catch (Exception) { }   /* a game without TextMesh */
 #endif
             string sn = ""; Dictionary<string, int> cnt = new Dictionary<string, int>(); foreach (MonoBehaviour b in FindObjectsOfType<MonoBehaviour>()) { string k = Ty.Of(b).FullName + "@" + b.gameObject.layer; int v; cnt.TryGetValue(k, out v); cnt[k] = v + 1; if (v == 0) sn += " " + k + "(" + b.name + ")"; } for (int i = 0; i < sn.Length; i += 900) Log("  scripts:" + sn.Substring(i, Mathf.Min(900, sn.Length - i)));
             Type l = FindType("UnityEngine.GUILayer"); if (l != null) foreach (UnityEngine.Object o in FindObjectsOfType(l)) Log("  GUILayer on " + o.name); Log("  device " + SystemInfo.graphicsDeviceVersion + " shader level " + SystemInfo.graphicsShaderLevel);
         }
+#if !IL2CPP
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] void WorldTexts()
+        {
+            foreach (TextMesh t in Resources.FindObjectsOfTypeAll(typeof(TextMesh))) if (t.gameObject.activeInHierarchy || t.text != "") Log((t.gameObject.activeInHierarchy ? "" : "  asleep") + (t.GetComponent<Renderer>() == null || t.GetComponent<Renderer>().enabled ? "" : "  not drawn") + "  text in the world: '" + t.text + "' layer " + t.gameObject.layer + " at " + t.transform.position);
+        }
+#endif
         // Some games pick the largest resolution of all monitors, which their window never gets: then the mouse misses every button, and the UI panel would be absurdly wide.
         int oddSeen, oddFixes; void FitWindow()
         {
@@ -594,7 +601,7 @@ namespace GUVR
         {
             bool v; int id = c.GetInstanceID(); if (visible.TryGetValue(id, out v)) return v; if (visible.Count > 2000) visible.Clear(); if (c is TerrainCollider) return visible[id] = true;
             foreach (Renderer r in c.GetComponentsInChildren<Renderer>()) if (r.enabled) return visible[id] = true;
-            Transform up = c.transform.parent; if (up != null) { Bounds b = c.bounds; foreach (Renderer r in up.GetComponentsInChildren<Renderer>()) if (r.enabled && r.bounds.Intersects(b)) return visible[id] = true; }
+            Transform up = c.transform.parent; if (up != null) { Bounds b = c.bounds; foreach (Renderer r in up.GetComponentsInChildren<Renderer>()) if (r.enabled && Box.Meet(r.bounds, b)) return visible[id] = true; }
             Log("invisible in front of the player, ignored for the reticle: " + c.name); return visible[id] = false;
         }
 
@@ -607,7 +614,7 @@ namespace GUVR
             // The body may be switched off, lie on another branch or carry an odd shape. A camera that stands right above the feet of something that moves like a player looks out of its eyes.
             if (Above(c, c.transform, p)) return true;
             // Some cameras do not hang on the player but run after a second camera that does, to glide more smoothly. Same place, same direction: it counts for both.
-            foreach (Camera o in Camera.allCameras) if (o != c && !o.orthographic && o.transform.parent != null && (o.transform.position - p).sqrMagnitude < .02f * worldScale * worldScale && Vector3.Angle(o.transform.rotation * Vector3.forward, c.transform.rotation * Vector3.forward) < 6 && Above(c, o.transform, p)) return true;
+            foreach (Camera o in Bare.AllCameras) if (o != c && !o.orthographic && o.transform.parent != null && (o.transform.position - p).sqrMagnitude < .02f * worldScale * worldScale && Vector3.Angle(o.transform.rotation * Vector3.forward, c.transform.rotation * Vector3.forward) < 6 && Above(c, o.transform, p)) return true;
             /* learned in an earlier session: this camera turned on the spot */ if (c != spins && Cfg.S("SpinCam", "") == c.name) { spins = c; Log("the camera " + c.name + " turned on the spot before, seen as first person"); }
             return c == spins;
         }
@@ -616,7 +623,7 @@ namespace GUVR
         {
             for (Transform t = from.parent; t != null; t = t.parent)
             {
-                CharacterController k = t.GetComponent<CharacterController>(); Rigidbody b = t.GetComponent<Rigidbody>(); bool named = t.tag == "Player" || t.name.IndexOf("player", StringComparison.OrdinalIgnoreCase) >= 0; if (k == null && b == null && !named) continue;
+                CharacterController k = t.GetComponent<CharacterController>(); Rigidbody b = t.GetComponent<Rigidbody>(); bool named = Bare.Tag(t.gameObject) == "Player" || t.name.IndexOf("player", StringComparison.OrdinalIgnoreCase) >= 0; if (k == null && b == null && !named) continue;
                 Vector3 d = p - t.position; float side = new Vector2(d.x, d.z).magnitude; if (d.y < -.3f || d.y > 8 || side > Mathf.Max(.5f, d.y * .4f)) { whyNot = t.name + " is " + d.ToString("F2") + " away"; continue; } if (k == null && b == null && d.y < .4f) continue; if (InFront(c, t)) { whyNot = inFront + " of " + t.name + " stands in front"; continue; } bodyRoot = t; if (c != eyesOf) { eyesOf = c; Log("the camera sits above " + t.name + ", seen as first person"); } return true;
             }
             return false;
@@ -641,7 +648,10 @@ namespace GUVR
 #if !IL2CPP && !UNITY4 && !UNITY43
         // Some games draw their camera a second time from its own scripts at the first picture of a frame (ReCore). With the flat picture left out that first picture is our left eye:
         // Unity refuses ("Recursive culling with the same camera") and that eye keeps only the sky and the far land. Heard in Unity's own log, the flat picture is drawn again, for this game from now on.
-        void ListenUnity() { try { EventInfo e = typeof(Application).GetEvent("logMessageReceived"); if (e != null) e.AddEventHandler(null, new Application.LogCallback(UnityLog)); } catch (Exception x) { Log("Unity's log is not heard: " + x.Message); } }
+        // each way in a method of its own: in a game that stripped its C# one of them may be missing (Golden Light has no Type.GetEvent)
+        void ListenUnity() { try { Listen0(); } catch (Exception) { try { Listen1(); } catch (Exception x) { Log("Unity's log is not heard: " + x.Message); } } }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] void Listen0() { EventInfo e = typeof(Application).GetEvent("logMessageReceived"); if (e == null) throw new MissingMemberException(); e.AddEventHandler(null, new Application.LogCallback(UnityLog)); }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] void Listen1() { Application.logMessageReceived += UnityLog; }
         int recursive; void UnityLog(string msg, string stack, LogType t)
         {
             if (msg == null || !rendering || !msg.StartsWith("Recursive culling") || !Cfg.B("SkipFlatRender", true) || ++recursive < 3) return;
@@ -650,7 +660,7 @@ namespace GUVR
 #endif
         void PauseFlat() { if (ready) Ground(); if (!ready || !late || rendering || paused.Count > 0) return; if (Forced()) { if (!early) { early = true; Log("the game updates its canvases within the frame"); } return; } SkinScale(); if (!OnScreen) Pixels.Away(uiCam, canvases); Body.Hide(); if (!Cfg.B("SkipFlatRender", true)) return;
             // all of them, in Unity's own order: of two cameras with the same depth the one enabled last is on top, and enabling them again must not change that
-            foreach (Camera c in Camera.allCameras) if (c != null && c != uiCam && (c.targetTexture == null ? c.cullingMask != 0 && !IsUi(c) && (!helpers.Contains(c) || ForEyes(c)) : Twins.Has(c) || c == pictureCam)) paused.Add(c); 
+            foreach (Camera c in Bare.AllCameras) if (c != null && c != uiCam && (c.targetTexture == null ? c.cullingMask != 0 && !IsUi(c) && (!helpers.Contains(c) || ForEyes(c)) : Twins.Has(c) || c == pictureCam)) paused.Add(c); 
             // They stay enabled and only get an empty picture area, which Unity skips: the game's code may still switch cameras between here and the end of the frame (its film sequences do), and Camera.main keeps working.
             pausedRect.Clear(); byRect = !rectFails && !Quality.OwnPipeline && Cfg.B("PauseByRect", true); asleep = byRect && hangs && Waker(); foreach (Camera c in paused) { pausedRect.Add(c.rect); if (byRect) c.rect = new Rect(0, 0, 0, 0); if (!byRect || asleep) c.enabled = false; }
             // Canvases hanging in the world: right after this Unity queues them for every enabled camera. A paused camera would keep them, and the first eye would get them twice, so every menu would look more solid in one eye than in the other. So for this one moment the cameras are switched off; a tiny camera of ours, the first to be drawn, wakes them up.
@@ -720,7 +730,7 @@ namespace GUVR
                 Quaternion a = Anchor(s); Transform t = s.cam.transform; t.position = s.pos + a * hp; t.rotation = a * hr; s.cam.rect = new Rect(0, 0, 1, 1); s.cam.targetTexture = eye[i]; Lens(s.cam, i); s.cam.projectionMatrix = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane);
             }
         }
-        void StackedOff() { foreach (Shot s in world) if (s.over) { s.cam.targetTexture = null; s.cam.ResetProjectionMatrix(); s.cam.ResetAspect(); s.cam.fieldOfView = s.fov; s.cam.rect = s.rect; s.cam.transform.localPosition = s.lp; s.cam.transform.localRotation = s.lr; } }
+        void StackedOff() { foreach (Shot s in world) if (s.over) { s.cam.targetTexture = null; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.rect = s.rect; s.cam.transform.localPosition = s.lp; s.cam.transform.localRotation = s.lr; } }
         Quaternion Anchor(Shot s) { float y = Yaw(s.rot); bool free = (ctl.mode == Controls.Mode.Aim || (ctl.mode == Controls.Mode.Menu && ctl.firstPerson && ctl.hasView)) && Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f; float slip = Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f ? ctl.slip : 0; float calm = Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f ? shakeYaw : 0; return free ? Quaternion.Euler(lean, ctl.viewYaw, 0) : lockHorizon ? Quaternion.Euler(lean, y - slip + calm, 0) : Quaternion.Euler(0, calm - slip, 0) * s.rot; }
         // Field of view and aspect, not only the matrix: many image effects compute their fog and reflections from these two.
         void Lens(Camera c, int i) { int o = 14 + i * 4; float r = f[o + 1], t = f[o + 2]; if (Mathf.Abs(f[o] + r) > .001f || Mathf.Abs(f[o + 3] + t) > .001f) return; c.aspect = r / t; c.fieldOfView = 2 * Mathf.Atan(t) * Mathf.Rad2Deg; }
@@ -923,7 +933,7 @@ namespace GUVR
             if (tall > 0 && m > tall && walked < 8) return; tall = m; float want = m / 1.65f; want = want > .8f && want < 1.22f ? 1 : Mathf.Clamp(want, .4f, 3f);
             if (Mathf.Abs(want - autoScale) > .03f) { autoScale = want; Log("eyes are " + m.ToString("F2") + " units above the ground" + (who != null ? " (" + who.name + ")" : "") + ", world scale " + want.ToString("F2")); }
         }
-        static bool Near(Bounds b, Vector3 p) { b.Expand(.5f); return b.Contains(p); }
+        static bool Near(Bounds b, Vector3 p) { b.Expand(.5f); return Box.Contains(b, p); }
         readonly List<Camera> glass = new List<Camera>(); static bool Solid(Camera c) { return Full(c.rect) && (c.clearFlags == CameraClearFlags.Skybox || c.clearFlags == CameraClearFlags.Color); }
         static bool Full(Rect r) { return r.x <= .001f && r.y <= .001f && r.width >= .999f && r.height >= .999f; }
         // Lens flares belong to a glass lens, not to eyes. As a flat layer (ProFlares and others) they would lie on the panel as a coloured veil.
@@ -1000,7 +1010,7 @@ namespace GUVR
         void ShowAgain() { foreach (Behaviour b in shownBy) if (b != null) b.enabled = true; foreach (Renderer r in shownOn) if (r != null) r.enabled = true; shownBy.Clear(); shownOn.Clear(); }
         void Collect()
         {
-            world.Clear(); ui.Clear(); glass.Clear(); Camera[] all = Camera.allCameras; if (scriptDrawn.Count > 0) { List<Camera> more = new List<Camera>(all); foreach (Camera h in scriptDrawn.Keys) if (ScriptDrawn(h) && !more.Contains(h)) more.Add(h); all = more.ToArray(); } bool changed = false; int sig = all.Length;
+            world.Clear(); ui.Clear(); glass.Clear(); Camera[] all = Bare.AllCameras; if (scriptDrawn.Count > 0) { List<Camera> more = new List<Camera>(all); foreach (Camera h in scriptDrawn.Keys) if (ScriptDrawn(h) && !more.Contains(h)) more.Add(h); all = more.ToArray(); } bool changed = false; int sig = all.Length;
             for (int i = 1; i < all.Length; i++) { Camera c = all[i]; int k = i; while (k > 0 && all[k - 1].depth > c.depth) { all[k] = all[k - 1]; k--; } all[k] = c; }   // stable, unlike Array.Sort: equal depths keep their order
             foreach (Camera c in all)
             {
@@ -1020,7 +1030,7 @@ namespace GUVR
             }
             Insets(); Place();
             foreach (Shot s in world) sig = sig * 31 + s.cam.GetInstanceID(); if (sig != lastSig) { lastSig = sig; changed = true; }
-            if (changed) { string key = ""; foreach (Shot s in world) key += s.cam.GetInstanceID() + ","; string names = ""; foreach (Camera c in all) if (c != null && c != uiCam && c.targetTexture == null && c.cullingMask != 0) names += " [" + (IsUi(c) ? "UI " : "World ") + c.name + " depth=" + c.depth + " mask=" + c.cullingMask.ToString("X") + " clear=" + c.clearFlags + (IsOverlay(c) ? " stacked" : "") + " path=" + c.actualRenderingPath + " fov=" + (int)c.fieldOfView + "]"; if (key != lastCams) { lastCams = key; Log("cameras:" + names); foreach (Shot s in world) { LogComponents(s.cam); LogTree(s.cam.transform); if (Cfg.S("Debug", "0") != "0" && !Solid(s.cam)) { string seen = ""; int cnt = 0; foreach (Renderer r in FindObjectsOfType<Renderer>()) if (r.enabled && (s.cam.cullingMask & 1 << r.gameObject.layer) != 0 && ++cnt < 25) seen += " " + r.name; Log("  sees " + cnt + ":" + seen); } }
+            if (changed) { string key = ""; foreach (Shot s in world) key += s.cam.GetInstanceID() + ","; string names = ""; foreach (Camera c in all) if (c != null && c != uiCam && c.targetTexture == null && c.cullingMask != 0) names += " [" + (IsUi(c) ? "UI " : "World ") + c.name + " depth=" + c.depth + " mask=" + c.cullingMask.ToString("X") + " clear=" + c.clearFlags + (IsOverlay(c) ? " stacked" : "") + " path=" + Bare.ActualPath(c) + " fov=" + (int)c.fieldOfView + "]"; if (key != lastCams) { lastCams = key; Log("cameras:" + names); foreach (Shot s in world) { LogComponents(s.cam); LogTree(s.cam.transform); if (Cfg.S("Debug", "0") != "0" && !Solid(s.cam)) { string seen = ""; int cnt = 0; foreach (Renderer r in FindObjectsOfType<Renderer>()) if (r.enabled && (s.cam.cullingMask & 1 << r.gameObject.layer) != 0 && ++cnt < 25) seen += " " + r.name; Log("  sees " + cnt + ":" + seen); } }
                     // no world camera on: which are off, and by what (the component or its object), to tell a game's own switch from a stuck one
 #if !IL2CPP && !UNITY4 && !UNITY43
                     if (world.Count == 0 && Cfg.B("Debug", false)) { string off = ""; foreach (Camera c in Resources.FindObjectsOfTypeAll<Camera>()) if (c != null && c != uiCam && c != waker && c.gameObject.scene.IsValid() && !IsUi(c) && !(c.enabled && c.gameObject.activeInHierarchy)) off += " [" + c.name + (c.enabled ? "" : " off") + (c.gameObject.activeInHierarchy ? "" : " object inactive") + "]"; if (off != "") Log("cameras switched off:" + off); }
@@ -1034,7 +1044,7 @@ namespace GUVR
             for (int n = world.Count - 1; n >= 0; n--) { Shot s = world[n]; if (s.over || s.rect.width * s.rect.height > .4f || s.cam == Camera.main) continue; world.RemoveAt(n); if (s.rect.width <= 0 || s.rect.height <= 0) continue; insets.Insert(0, s.cam); if (!saidInsets.Contains(s.cam)) { saidInsets.Add(s.cam); Log("small picture in the picture, goes to the panel: " + s.cam.name + " " + s.rect.width.ToString("F2") + " x " + s.rect.height.ToString("F2")); } }
         }
 #if IL2CPP
-        static void Inset(Camera c, RenderTexture to) { c.targetTexture = to; try { c.Render(); } finally { c.targetTexture = null; } }
+        static void Inset(Camera c, RenderTexture to) { c.targetTexture = to; try { Bare.Render(c); } finally { c.targetTexture = null; } }
 #else
         // Older deferred rendering ignores the small area and fills the whole texture: first into a texture of its own, then to its place.
         Material copy; RenderTexture insetRT; int insetFrame; Camera insetOf; void Inset(Camera c, RenderTexture to)
@@ -1042,7 +1052,7 @@ namespace GUVR
             Rect r = c.rect; int iw = Mathf.Max(16, Mathf.RoundToInt(r.width * to.width)), ih = Mathf.Max(16, Mathf.RoundToInt(r.height * to.height)); if (insetRT != null && (insetRT.width != iw || insetRT.height != ih)) { insetRT.Release(); Destroy(insetRT); insetRT = null; }
             if (insetRT == null) { insetRT = new RenderTexture(iw, ih, 24, RenderTextureFormat.ARGB32); insetRT.hideFlags = HideFlags.HideAndDontSave; insetOf = null; }
             // both grounds of the panel get the same picture
-            if (insetOf != c || insetFrame != Time.frameCount) { insetOf = c; insetFrame = Time.frameCount; float asp = c.aspect; c.rect = new Rect(0, 0, 1, 1); c.targetTexture = insetRT; c.aspect = asp; try { c.Render(); } finally { c.targetTexture = null; c.ResetAspect(); c.rect = r; } }
+            if (insetOf != c || insetFrame != Time.frameCount) { insetOf = c; insetFrame = Time.frameCount; float asp = c.aspect; c.rect = new Rect(0, 0, 1, 1); c.targetTexture = insetRT; c.aspect = asp; try { Bare.Render(c); } finally { c.targetTexture = null; Bare.ResetAspect(c); c.rect = r; } }
             RenderTexture old = RenderTexture.active; RenderTexture.active = to; GL.PushMatrix(); GL.LoadPixelMatrix(0, to.width, 0, to.height); if (copy == null) { Shader cs = Shader.Find("Hidden/BlitCopy"); copy = cs == null ? Over() : new Material(cs); copy.hideFlags = HideFlags.HideAndDontSave; } Material m = copy; m.mainTexture = insetRT; m.SetPass(0); GL.Begin(GL.QUADS); GL.Color(Color.white); for (int i = 0; i < 4; i++) { float u = i == 1 || i == 2 ? 1 : 0, v = i > 1 ? 1 : 0; GL.TexCoord2(u, v); GL.Vertex3((r.x + u * r.width) * to.width, (r.y + v * r.height) * to.height, 0); } GL.End(); GL.PopMatrix(); RenderTexture.active = old;
         }
 #endif
@@ -1061,8 +1071,8 @@ namespace GUVR
                 if (c == null || (!c.enabled && !paused.Contains(c)) || !c.gameObject.activeInHierarchy || c.targetTexture != null || c.depth > s.cam.depth || c.orthographic) continue; Transform t = c.transform; if ((t.position - s.real).sqrMagnitude > 1e-4f * worldScale * worldScale || Vector3.Angle(t.rotation * Vector3.forward, s.cam.transform.rotation * Vector3.forward) > .5f) continue;
                 bool works = false; foreach (MonoBehaviour b in c.GetComponents<MonoBehaviour>()) if (b != null && b.enabled && Ty.Of(b).Name != "CamHook") works = true; if (!works) continue; if (!aides.ContainsKey(c)) Log("works again for each eye: " + c.name); aides[c] = Time.frameCount;
                 Vector3 lp = t.localPosition; Quaternion lr = t.localRotation; Rect r = c.rect; float fov = c.fieldOfView; rendering = true;
-                try { t.position = s.pos + a * hp; t.rotation = a * hr; c.rect = new Rect(0, 0, 1, 1); c.targetTexture = to; Lens(c, i); Project(c, Projection(i, c.nearClipPlane, c.farClipPlane)); c.Render(); }
-                finally { rendering = false; c.targetTexture = null; c.ResetProjectionMatrix(); c.ResetAspect(); c.fieldOfView = fov; c.rect = r; t.localPosition = lp; t.localRotation = lr; }
+                try { t.position = s.pos + a * hp; t.rotation = a * hr; c.rect = new Rect(0, 0, 1, 1); c.targetTexture = to; Lens(c, i); Project(c, Projection(i, c.nearClipPlane, c.farClipPlane)); Bare.Render(c); }
+                finally { rendering = false; c.targetTexture = null; c.ResetProjectionMatrix(); Bare.ResetAspect(c); c.fieldOfView = fov; c.rect = r; t.localPosition = lp; t.localRotation = lr; }
             }
         }
         static void LogComponents(Camera c) { string n = ""; foreach (MonoBehaviour b in c.GetComponents<MonoBehaviour>()) if (b != null) n += " " + Ty.Of(b).Name + (b.enabled ? "" : "(off)"); Log("  " + c.name + ":" + n); }
@@ -1089,7 +1099,7 @@ namespace GUVR
             int msx = MainShot(); for (int n = 0; n < world.Count; n++)
             {
                 Shot s = world[n]; if (s.over) continue; Transform t = s.cam.transform;
-                Quaternion anchor = Anchor(s); Vector3 ls = t.localScale; bool occ = s.cam.useOcclusionCulling; float near = s.cam.nearClipPlane; rendering = true; 
+                Quaternion anchor = Anchor(s); Vector3 ls = t.localScale; bool occ = Bare.Occlusion(s.cam); float near = s.cam.nearClipPlane; rendering = true; 
                 // Below a parent of size zero nothing can be moved: both eyes would see the world from the same point. Such a camera leaves its parent while the eyes are drawn.
                 Transform up = t.parent; int place = 0; bool flatParent = up != null && Squashed(up.lossyScale); if (flatParent) { place = t.GetSiblingIndex(); if (!saidSquashed) { saidSquashed = true; Log("the camera hangs below something of size zero (" + up.name + "), freed while drawing"); } }
                 try
@@ -1097,12 +1107,12 @@ namespace GUVR
                     if (flatParent) { t.SetParent(null, false); t.localScale = Vector3.one; }
                     /* uneven scale would shear the weapon as the head turns */ if ((Mathf.Abs(ls.x - ls.y) > 0.001f || Mathf.Abs(ls.x - ls.z) > 0.001f) && Cfg.B("EvenCameraScale", true)) t.localScale = new Vector3(ls.x, ls.x, ls.x);
                     t.position = s.pos + anchor * hp * (msx >= 0 ? Follows(s, world[msx]) : 1); t.rotation = anchor * hr; StackedOn(i, hp, hr); PlaceChildren(t); s.cam.rect = new Rect(0, 0, 1, 1);
-                    s.cam.targetTexture = to; Lens(s.cam, i); s.cam.nearClipPlane = Near(near, s.cam.farClipPlane); s.cam.useOcclusionCulling = occ && Cfg.B("OcclusionCulling", false); eyeProj = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane); eyeCam = s.cam; eyeNow = i; shotReal = s.real; shotRot = s.rot; Project(s.cam, eyeProj); OldGui.Pause(s.cam); s.cam.Render(); if (trace && i == 1) Trace(s.cam);
+                    s.cam.targetTexture = to; Lens(s.cam, i); s.cam.nearClipPlane = Near(near, s.cam.farClipPlane); Bare.Occlusion(s.cam, occ && Cfg.B("OcclusionCulling", false)); eyeProj = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane); eyeCam = s.cam; eyeNow = i; shotReal = s.real; shotRot = s.rot; Project(s.cam, eyeProj); OldGui.Pause(s.cam); Bare.Render(s.cam); if (trace && i == 1) Trace(s.cam);
                 }
-                finally { rendering = false; FitsBack(); OldGui.Resume(); s.cam.targetTexture = s.rt; s.cam.ResetProjectionMatrix(); s.cam.ResetAspect(); s.cam.fieldOfView = s.fov; s.cam.nearClipPlane = near; s.cam.useOcclusionCulling = occ; s.cam.rect = s.rect; if (flatParent) { t.SetParent(up, false); t.SetSiblingIndex(place); } t.localScale = ls; ReleaseChildren(); StackedOff(); t.localPosition = s.lp; t.localRotation = s.lr; }
+                finally { rendering = false; FitsBack(); OldGui.Resume(); s.cam.targetTexture = s.rt; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.nearClipPlane = near; Bare.Occlusion(s.cam, occ); s.cam.rect = s.rect; if (flatParent) { t.SetParent(up, false); t.SetSiblingIndex(place); } t.localScale = ls; ReleaseChildren(); StackedOff(); t.localPosition = s.lp; t.localRotation = s.lr; }
                 if (n == aimShot) { aimEyePos = s.pos + anchor * hp; aimEyeRot = anchor * hr; }
             }
-            HideParked(false); HideArms(false); if (to != eye[i]) Graphics.Blit(to, eye[i]); ReleaseScale(); if (aimShot >= 0) DrawReticle(i); if ((ctl.rayOn || ctl.menu.pointing) && Cfg.B("AimBeam", true)) DrawLaser(i); if (Cfg.B("ShowFps", false)) DrawFps(i); if (i == 1) trace = false;
+            HideParked(false); HideArms(false); if (to != eye[i]) Bare.Blit(to, eye[i]); ReleaseScale(); if (aimShot >= 0) DrawReticle(i); if ((ctl.rayOn || ctl.menu.pointing) && Cfg.B("AimBeam", true)) DrawLaser(i); if (Cfg.B("ShowFps", false)) DrawFps(i); if (i == 1) trace = false;
         }
 
         // ---- first person aim: the untouched game camera is the aim ray, the reticle sits where it hits ----
@@ -1141,7 +1151,7 @@ namespace GUVR
         {
             if (!Lines()) return; Vector3 p; Quaternion q; float a, b; UiPlane(out p, out q, out a, out b); bool mn = ctl.menu.pointing, inWorld = cursorInWorld && !mn; Vector2 uv; float far; if (mn) PointAt(ctl.menu.pos, ctl.menu.rot, ctl.menu.width, ctl.menu.height, 0, ctl.aimPos, ctl.aimRot, out uv, out far); else PointAt(p, q, a, b, PanelRadius(), ctl.aimPos, ctl.aimRot, out uv, out far); if (inWorld) far = cursorDist / worldScale; Vector3 d = ctl.aimRot * Vector3.forward, e = ctl.aimPos + d * far, side = Vector3.Cross(d, HeadPos(i) - ctl.aimPos).normalized;
             RenderTexture old = RenderTexture.active; RenderTexture.active = eye[i]; GL.PushMatrix(); GL.LoadProjectionMatrix(Projection(i, 0.02f, 100f)); GL.modelview = Matrix4x4.TRS(HeadPos(i), HeadRot(i), new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS);
-            GL.Color(new Color(.35f, .8f, 1, .9f)); GL.Vertex(ctl.aimPos - side * .003f); GL.Vertex(ctl.aimPos + side * .003f); GL.Color(new Color(.35f, .8f, 1, .25f)); GL.Vertex(e + side * .003f); GL.Vertex(e - side * .003f); if (inWorld) { Vector3 keep = aimPoint, to = e - HeadPos(i), x = Vector3.Cross(Vector3.up, to).normalized, y = Vector3.Cross(to, x).normalized; float z = to.magnitude * .009f; aimPoint = e; Ring(x * z, y * z, 0, 1.3f, new Color(0, 0, 0, .7f)); Ring(x * z, y * z, 0, .9f, new Color(.35f, .8f, 1, 1)); aimPoint = keep; } GL.End(); GL.PopMatrix(); RenderTexture.active = old;
+            GL.Color(new Color(.35f, .8f, 1, .9f)); Bare.Vertex(ctl.aimPos - side * .003f); Bare.Vertex(ctl.aimPos + side * .003f); GL.Color(new Color(.35f, .8f, 1, .25f)); Bare.Vertex(e + side * .003f); Bare.Vertex(e - side * .003f); if (inWorld) { Vector3 keep = aimPoint, to = e - HeadPos(i), x = Vector3.Cross(Vector3.up, to).normalized, y = Vector3.Cross(to, x).normalized; float z = to.magnitude * .009f; aimPoint = e; Ring(x * z, y * z, 0, 1.3f, new Color(0, 0, 0, .7f)); Ring(x * z, y * z, 0, .9f, new Color(.35f, .8f, 1, 1)); aimPoint = keep; } GL.End(); GL.PopMatrix(); RenderTexture.active = old;
         }
         // Frames per second, small and without a background, up on the left and fixed to the head
         static readonly byte[] segs = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
@@ -1155,7 +1165,7 @@ namespace GUVR
             }
             GL.End(); GL.PopMatrix(); RenderTexture.active = old;
         }
-        void Stroke(Vector3 a, Vector3 b, float t) { Vector3 d = (b - a).normalized * t, s = Vector3.Cross(d, HeadRot(0) * Vector3.forward); GL.Vertex(a - d - s); GL.Vertex(a - d + s); GL.Vertex(b + d + s); GL.Vertex(b + d - s); }
+        void Stroke(Vector3 a, Vector3 b, float t) { Vector3 d = (b - a).normalized * t, s = Vector3.Cross(d, HeadRot(0) * Vector3.forward); Bare.Vertex(a - d - s); Bare.Vertex(a - d + s); Bare.Vertex(b + d + s); Bare.Vertex(b + d - s); }
         void DrawReticle(int i)
         {
             if (!Lines()) return;
@@ -1164,7 +1174,7 @@ namespace GUVR
             GL.LoadProjectionMatrix(Projection(i, 0.05f, 1000f)); GL.modelview = Matrix4x4.TRS(aimEyePos, aimEyeRot, new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS);
             string shape = Cfg.S("ReticleShape", "dot"); Color dark = new Color(0, 0, 0, .55f), light = Tint(Cfg.S("ReticleColor", "white"));
             if (shape != "dot" && shape != "cross") { Ring(x, y, .72f, 1.08f, dark); Ring(x, y, .80f, 1f, light); } if (shape == "ring") { Ring(x, y, 0, .22f, dark); Ring(x, y, 0, .15f, light); } if (shape == "dot") { Ring(x, y, 0, .5f, dark); Ring(x, y, 0, .36f, light); }
-            if (shape == "cross") for (int n = 0; n < 2; n++) for (int k = 0; k < 4; k++) { Vector3 a = k == 0 ? x : k == 1 ? -x : k == 2 ? y : -y, c = k < 2 ? y : x; float g = n == 0 ? .06f : 0, t = n == 0 ? .13f : .07f; GL.Color(n == 0 ? dark : light); GL.Vertex(aimPoint + a * (.3f - g) - c * t); GL.Vertex(aimPoint + a * (1 + g) - c * t); GL.Vertex(aimPoint + a * (1 + g) + c * t); GL.Vertex(aimPoint + a * (.3f - g) + c * t); }
+            if (shape == "cross") for (int n = 0; n < 2; n++) for (int k = 0; k < 4; k++) { Vector3 a = k == 0 ? x : k == 1 ? -x : k == 2 ? y : -y, c = k < 2 ? y : x; float g = n == 0 ? .06f : 0, t = n == 0 ? .13f : .07f; GL.Color(n == 0 ? dark : light); Bare.Vertex(aimPoint + a * (.3f - g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) + c * t); Bare.Vertex(aimPoint + a * (.3f - g) + c * t); }
             GL.End(); GL.PopMatrix(); RenderTexture.active = old;
         }
         static Color Tint(string c)
@@ -1175,7 +1185,7 @@ namespace GUVR
         void Ring(Vector3 x, Vector3 y, float a, float b, Color c)
         {
             GL.Color(c); const int N = 24;
-            for (int k = 0; k < N; k++) { float p = k * Mathf.PI * 2 / N, q = (k + 1) * Mathf.PI * 2 / N; Vector3 u = x * Mathf.Cos(p) + y * Mathf.Sin(p), v = x * Mathf.Cos(q) + y * Mathf.Sin(q); GL.Vertex(aimPoint + u * a); GL.Vertex(aimPoint + u * b); GL.Vertex(aimPoint + v * b); GL.Vertex(aimPoint + v * a); }
+            for (int k = 0; k < N; k++) { float p = k * Mathf.PI * 2 / N, q = (k + 1) * Mathf.PI * 2 / N; Vector3 u = x * Mathf.Cos(p) + y * Mathf.Sin(p), v = x * Mathf.Cos(q) + y * Mathf.Sin(q); Bare.Vertex(aimPoint + u * a); Bare.Vertex(aimPoint + u * b); Bare.Vertex(aimPoint + v * b); Bare.Vertex(aimPoint + v * a); }
         }
 
         // The game's flat crosshair floats in the wrong place, the world reticle replaces it. Found by object or class name.
@@ -1269,7 +1279,7 @@ namespace GUVR
             try
             {
                 SkinnedMeshRenderer k = r as SkinnedMeshRenderer; Vector3[] v; Matrix4x4 m; if (k != null) { if (k.sharedMesh == null) return false; if (baked == null) { baked = new Mesh(); baked.hideFlags = HideFlags.HideAndDontSave; } k.BakeMesh(baked); v = baked.vertices; m = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one); }
-                else { MeshFilter f = r.GetComponent<MeshFilter>(); Mesh s = f == null ? null : f.sharedMesh; if (s == null || !s.isReadable) return false; v = s.vertices; m = r.localToWorldMatrix; }
+                else { MeshFilter f = r.GetComponent<MeshFilter>(); Mesh s = f == null ? null : f.sharedMesh; if (s == null || !s.isReadable) return false; v = s.vertices; m = Bare.World(r); }
                 if (v.Length == 0) return false; int step = Mathf.Max(1, v.Length / 400); for (int i = 0; i < v.Length; i += step) shape.Add(back * (m.MultiplyPoint3x4(v[i]) - eye)); return true;
             }
             catch (Exception) { return false; }
@@ -1404,7 +1414,7 @@ namespace GUVR
         void Ground()
         {
             if (!OnScreen || uiPtr == IntPtr.Zero || groundFrame == Time.frameCount) return; groundFrame = Time.frameCount; whitePhase = !whitePhase; if (grounds == null) { grounds = new RenderTexture[2]; for (int i = 0; i < 2; i++) { RenderTexture t = grounds[i] = new RenderTexture(16, 16, 0, RenderTextureFormat.ARGB32); t.hideFlags = HideFlags.HideAndDontSave; t.Create(); } Native.guvr_grounds(grounds[0].GetNativeTexturePtr(), grounds[1].GetNativeTexturePtr()); } Native.Submit(renderEvent, 66);
-            Graphics.Blit(grounds[whitePhase ? 1 : 0], (RenderTexture)null); Native.Submit(renderEvent, whitePhase ? 65 : 64);
+            Bare.Blit(grounds[whitePhase ? 1 : 0], (RenderTexture)null); Native.Submit(renderEvent, whitePhase ? 65 : 64);
         }
         void RenderUi()
         {
@@ -1430,12 +1440,12 @@ namespace GUVR
             {
                 CameraClearFlags cf = c.clearFlags; Color bg = c.backgroundColor; bool see = (glass.Contains(c) && Solid(c)) || (first && !Solid(c)), hdr = hdrProp != null && (bool)hdrProp.GetValue(c, null), ms = allowMsaa != null && (bool)allowMsaa.GetValue(c, null); first = false;
                 if (see) { c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = ground; } if (hdr) hdrProp.SetValue(c, false, null); if (ms) allowMsaa.SetValue(c, false, null); c.targetTexture = to;
-                try { c.Render(); } finally { c.targetTexture = null; if (see) { c.clearFlags = cf; c.backgroundColor = bg; } if (hdr) hdrProp.SetValue(c, true, null); if (ms) allowMsaa.SetValue(c, true, null); }
+                try { Bare.Render(c); } finally { c.targetTexture = null; if (see) { c.clearFlags = cf; c.backgroundColor = bg; } if (hdr) hdrProp.SetValue(c, true, null); if (ms) allowMsaa.SetValue(c, true, null); }
             }
             foreach (Camera c in insets) { Inset(c, to); first = false; }
             bool oldDrawn = false; foreach (Shot s in world) if (s.cam != null) oldDrawn |= OldGui.Draw(s.cam, to, aimShot >= 0 && Cfg.S("HideCrosshair", "1") != "0");
-            if (canvases.Count > 0) { bool alone = first && !oldDrawn; uiCam.clearFlags = alone ? CameraClearFlags.SolidColor : CameraClearFlags.Depth; uiCam.backgroundColor = ground; uiCam.targetTexture = to; uiCam.enabled = OnlyEnabled; uiCam.Render(); uiCam.enabled = false; }
-            if (guiUsed && guiRT != null) { Graphics.Blit(guiRT, to, Over()); RenderTexture.active = null; }
+            if (canvases.Count > 0) { bool alone = first && !oldDrawn; uiCam.clearFlags = alone ? CameraClearFlags.SolidColor : CameraClearFlags.Depth; uiCam.backgroundColor = ground; uiCam.targetTexture = to; uiCam.enabled = OnlyEnabled; Bare.Render(uiCam); uiCam.enabled = false; }
+            if (guiUsed && guiRT != null) { Bare.Blit(guiRT, to, Over()); RenderTexture.active = null; }
             if (ctl.cursorOn && !cursorInWorld) DrawCursor(to);
         }
         RenderTexture guiRT; bool guiUsed; Material over;
@@ -1448,7 +1458,7 @@ namespace GUVR
         }
 #if IL2CPP
         // Desktop window: the left eye
-        void Mirror() { if (OnScreen || !ready || eye[0] == null || !eye[0].IsCreated()) return; float v = Mathf.Min(1, (float)Screen.height / Screen.width * w / h); bool srgb = GL.sRGBWrite; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; Graphics.Blit(eye[0], null, new Vector2(1, v), new Vector2(0, (1 - v) / 2)); GL.sRGBWrite = srgb; RenderTexture.active = null; }
+        void Mirror() { if (OnScreen || !ready || eye[0] == null || !eye[0].IsCreated()) return; float v = Mathf.Min(1, (float)Screen.height / Screen.width * w / h); bool srgb = Bare.SrgbWrite; Bare.SrgbWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; Bare.Blit(eye[0], null, new Vector2(1, v), new Vector2(0, (1 - v) / 2)); Bare.SrgbWrite = srgb; RenderTexture.active = null; }
 #else
         public void BeginGui()
         {
@@ -1456,10 +1466,12 @@ namespace GUVR
             RenderTexture.active = guiRT; GL.Clear(false, true, new Color(0, 0, 0, 0)); guiUsed = true;
         }
         // Desktop window: left eye plus UI of the last frame
+        bool noDraw;
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] void Mirror0(Rect full, float v, bool srgb) { Material om = Opaque(); if (om != null) om.mainTexture = eye[0]; Graphics.DrawTexture(full, eye[0], new Rect(0, (1 - v) / 2, 1, v), 0, 0, 0, 0, new Color(.5f, .5f, .5f, .5f), om); /* bloom and the like leave anything in the alpha of the picture */ Bare.SrgbWrite = srgb; GUI.DrawTexture(full, uiRT, ScaleMode.StretchToFill, true); }
         public void EndGui()
         {
             if (!guiUsed) return; RenderTexture.active = null; if (!ready || eye[0] == null || uiRT == null || !eye[0].IsCreated() || !uiRT.IsCreated()) return; float a = (float)Screen.height / Screen.width * w / h, v = Mathf.Min(1, a);
-            Rect full = new Rect(0, 0, Screen.width, Screen.height); bool srgb = GL.sRGBWrite; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; Material om = Opaque(); if (om != null) om.mainTexture = eye[0]; Graphics.DrawTexture(full, eye[0], new Rect(0, (1 - v) / 2, 1, v), 0, 0, 0, 0, new Color(.5f, .5f, .5f, .5f), om); /* bloom and the like leave anything in the alpha of the picture */ GL.sRGBWrite = srgb; GUI.DrawTexture(full, uiRT, ScaleMode.StretchToFill, true);
+            Rect full = new Rect(0, 0, Screen.width, Screen.height); bool srgb = Bare.SrgbWrite; Bare.SrgbWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; if (!noDraw) try { Mirror0(full, v, srgb); } catch (MissingMethodException) { noDraw = true; Log("the game has no DrawTexture in its C#: the desktop window shows the left eye only"); } if (noDraw) { Bare.Blit(eye[0], null, new Vector2(1, v), new Vector2(0, (1 - v) / 2)); } Bare.SrgbWrite = srgb;
         }
 #endif
     }

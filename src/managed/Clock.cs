@@ -26,7 +26,11 @@ namespace GUVR
         public static float realtimeSinceStartup { get { return UnityEngine.Time.realtimeSinceStartup; } }
         public static int frameCount { get { return UnityEngine.Time.frameCount; } }
         public static float timeScale { get { return UnityEngine.Time.timeScale; } set { UnityEngine.Time.timeScale = value; } }
-        public static int captureFramerate { get { return UnityEngine.Time.captureFramerate; } set { UnityEngine.Time.captureFramerate = value; } }
+        // may be stripped from the game's C#, and Unity's native side of it as well (Golden Light): then it is 0 and stays so
+        static bool noCapture;
+        public static int captureFramerate { get { if (!noCapture) try { return Cap0(); } catch (MissingMethodException) { noCapture = true; } return 0; } set { if (!noCapture) try { Cap0(value); } catch (MissingMethodException) { noCapture = true; } } }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static int Cap0() { return UnityEngine.Time.captureFramerate; }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Cap0(int v) { UnityEngine.Time.captureFramerate = v; }
     }
 }
 #endif

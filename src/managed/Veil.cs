@@ -49,9 +49,9 @@ namespace GUVR
             Camera c = Rig.I == null ? null : Rig.I.Main; if (c == null) return; Vector3 p = c.transform.position;
             foreach (Renderer r in c.GetComponentsInChildren<Renderer>())
             {
-                if (!r.enabled || r.GetComponent<TextMesh>() != null || r.GetComponent<Collider>() != null) continue; Bounds b = r.bounds; float size = b.extents.magnitude, far = (b.center - p).magnitude; if (Cfg.B("Debug", false) && logged.Add("at " + r.name)) Native.guvr_log("on the camera: " + r.name + " " + Ty.Of(r).Name + " size " + size.ToString("F2") + " distance " + far.ToString("F2") + " in view " + (Quaternion.Inverse(c.transform.rotation) * (b.center - p)).ToString("F2") + " extents " + b.extents.ToString("F2") + (b.Contains(p) ? " around" : "") + " pivot " + c.transform.InverseTransformPoint(r.transform.position).ToString("F2") + (r.sharedMaterial == null ? "" : " q" + r.sharedMaterial.renderQueue + " " + r.sharedMaterial.shader.name)); if (size > 1.5f || size < .03f || far > .6f || size < far * .7f) continue;
+                if (!r.enabled || Bare.HasText(r) || r.GetComponent<Collider>() != null) continue; Bounds b = r.bounds; float size = b.extents.magnitude, far = (b.center - p).magnitude; if (Cfg.B("Debug", false) && logged.Add("at " + r.name)) Native.guvr_log("on the camera: " + r.name + " " + Ty.Of(r).Name + " size " + size.ToString("F2") + " distance " + far.ToString("F2") + " in view " + (Quaternion.Inverse(c.transform.rotation) * (b.center - p)).ToString("F2") + " extents " + b.extents.ToString("F2") + (b.Contains(p) ? " around" : "") + " pivot " + c.transform.InverseTransformPoint(r.transform.position).ToString("F2") + (r.sharedMaterial == null ? "" : " q" + r.sharedMaterial.renderQueue + " " + r.sharedMaterial.shader.name)); if (size > 1.5f || size < .03f || far > .6f || size < far * .7f) continue;
                 Vector3 side = Quaternion.Inverse(c.transform.rotation) * (b.center - p); float free = size * .35f; SkinnedMeshRenderer skin = r as SkinnedMeshRenderer; if (skin == null ? Mathf.Abs(side.x) > free || Mathf.Abs(side.y) > free : !b.Contains(p) || Arms(skin)) continue;   // weapons hang below the line of sight
-                bool clear = false; foreach (Material m in r.sharedMaterials) { if (m == null) continue; clear = m.renderQueue >= 2900; if (!clear) break; } if (!clear) continue;
+                bool clear = false; foreach (Material m in Bare.Shared(r)) { if (m == null) continue; clear = m.renderQueue >= 2900; if (!clear) break; } if (!clear) continue;
                 r.enabled = false; wraps.Add(r); if (logged.Add("wrap " + r.name)) Native.guvr_log("effect around the camera hidden: " + r.name + " size " + size.ToString("F2") + " distance " + far.ToString("F2"));
             }
         }
@@ -74,7 +74,7 @@ namespace GUVR
         public static bool DarkEdge(Texture2D t)
         {
             const int N = 32; RenderTexture rt = RenderTexture.GetTemporary(N, N, 0, RenderTextureFormat.ARGB32), old = RenderTexture.active; Texture2D c = new Texture2D(N, N, TextureFormat.ARGB32, false); float e = 0, m = 0, ea = 0, ma = 0; int ne = 0, nm = 0;
-            try { Graphics.Blit(t, rt); RenderTexture.active = rt; c.ReadPixels(new Rect(0, 0, N, N), 0, 0); c.Apply(); } finally { RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); }
+            try { Bare.Blit(t, rt); RenderTexture.active = rt; c.ReadPixels(new Rect(0, 0, N, N), 0, 0); c.Apply(); } finally { RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); }
             for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { Color p = c.GetPixel(x, y); float l = Mathf.Max(p.r, Mathf.Max(p.g, p.b)); if (x < 2 || y < 2 || x > N - 3 || y > N - 3) { e += l; ea += p.a; ne++; } else if (x > 10 && x < 21 && y > 10 && y < 21) { m += l; ma += p.a; nm++; } }
             UnityEngine.Object.Destroy(c); e /= ne; m /= nm; ea /= ne; ma /= nm; Native.guvr_log("picture over the camera image: " + t.name + " edge " + e.ToString("F2") + " opacity " + ea.ToString("F2") + ", middle " + m.ToString("F2") + " opacity " + ma.ToString("F2"));
             return m - e > .2f || (ea - ma > .25f && e < .3f);
@@ -85,7 +85,7 @@ namespace GUVR
             const int N = 128; RenderTexture rt = RenderTexture.GetTemporary(N, N, 0, RenderTextureFormat.ARGB32), old = RenderTexture.active; float[] o = new float[7]; o[2] = 1; float ne = 0, nm = 0, sum = 0;
             try
             {
-                Graphics.Blit(t, rt); RenderTexture.active = rt; if (cpu == null) cpu = new Texture2D(N, N, TextureFormat.ARGB32, false); cpu.ReadPixels(new Rect(0, 0, N, N), 0, 0); cpu.Apply();
+                Bare.Blit(t, rt); RenderTexture.active = rt; if (cpu == null) cpu = new Texture2D(N, N, TextureFormat.ARGB32, false); cpu.ReadPixels(new Rect(0, 0, N, N), 0, 0); cpu.Apply();
                 for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
                 {
                     Color c = cpu.GetPixelBilinear(part.x + part.width * (x + .5f) / 16, part.y + part.height * (y + .5f) / 16); bool e = x == 0 || y == 0 || x == 15 || y == 15, m = x > 4 && x < 11 && y > 4 && y < 11;

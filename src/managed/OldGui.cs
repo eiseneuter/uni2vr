@@ -49,7 +49,7 @@ namespace GUVR
             }
             cam.cullingMask = from.cullingMask; cam.rect = from.rect; List<Behaviour> off = null;
             if (hideCross) foreach (Behaviour b in cross) if (b != null && b.enabled) { b.enabled = false; (off ?? (off = new List<Behaviour>())).Add(b); }
-            cam.targetTexture = target; try { cam.Render(); } finally { cam.targetTexture = null; if (off != null) foreach (Behaviour b in off) b.enabled = true; }
+            cam.targetTexture = target; try { Bare.Render(cam); } finally { cam.targetTexture = null; if (off != null) foreach (Behaviour b in off) b.enabled = true; }
             if (!logged) { logged = true; Native.guvr_log("old GUI (GUIText, GUITexture) goes to the panel"); } return true;
         }
         // is one of its pictures or texts under the pointer?

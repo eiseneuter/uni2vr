@@ -18,7 +18,7 @@ static std::string U8(const std::wstring& w) {
 }
 typedef void* P;
 static P (*m_domain_get)(); static P (*m_invoke)(P, P, P*, P*); static P (*m_assembly_open)(P, const char*); static P (*m_get_image)(P); static P (*m_class_from_name)(P, const char*, const char*);
-static P (*m_get_method)(P, const char*, int); static P (*m_obj_class)(P); static const char* (*m_class_name)(P);
+static P (*m_get_method)(P, const char*, int); static P (*m_obj_class)(P); static const char* (*m_class_name)(P); static P (*m_to_string)(P, P*); static char* (*m_utf8)(P);
 static HHOOK g_hook; static ULONGLONG g_after; static volatile LONG g_started;
 
 static HMODULE FindMono() {
@@ -44,10 +44,12 @@ static void StartManaged(P domain) {
     LoadLibraryW((g_dir + L"\\openxr_loader.dll").c_str());
     if (!LoadLibraryW((g_dir + L"\\guvr_core.dll").c_str())) { Log("guvr_core.dll error %lu", GetLastError()); Status("Error: guvr_core.dll does not load"); return; }
     int minor = 0, major = UnityMajor(minor); const wchar_t* dll = major == 4 ? (minor < 6 ? L"\\GUVR.Managed43.dll" : L"\\GUVR.Managed4.dll") : L"\\GUVR.Managed.dll"; Log("exe version %d.%d", major, minor);
+    if (major != 4 && !m_assembly_open(domain, U8(g_dir + L"\\GUVR.Rescue.dll").c_str())) Log("GUVR.Rescue.dll does not load");   // Unity's native functions, for games that stripped Unity's C#
     P as = m_assembly_open(domain, U8(g_dir + dll).c_str()); if (!as) { Status("Error: GUVR.Managed does not load"); return; }
     P k = m_class_from_name(m_get_image(as), "GUVR", "Entry"), m = k ? m_get_method(k, "Init", 0) : nullptr; if (!m) { Status("Error: GUVR.Entry.Init is missing"); return; }
     P exc = nullptr; m_invoke(m, nullptr, nullptr, &exc);
-    if (exc) { Log("Init threw: %s", m_obj_class && m_class_name ? m_class_name(m_obj_class(exc)) : "?"); Status("Error at startup in the game, see log"); }
+    if (exc) { Log("Init threw: %s", m_obj_class && m_class_name ? m_class_name(m_obj_class(exc)) : "?"); P inner = nullptr, t = m_to_string && m_utf8 ? m_to_string(exc, &inner) : nullptr; if (t && !inner) { char* u = m_utf8(t); if (u) Log("%s", u); }   /* the message says what is missing */
+        Status("Error at startup in the game, see log"); }
     else Log("managed part started");
 }
 // Runs on the window thread = Unity's main thread, between two frames.
@@ -75,7 +77,7 @@ static DWORD WINAPI Main(void*) {
     auto get = [&](auto& f, const char* s) { *(FARPROC*)&f = GetProcAddress(mono, s); if (!f) Log("missing export %s", s); return f != nullptr; };
     if (g_il2cpp) { if (!get(m_domain_get, "il2cpp_domain_get")) { Status("IL2CPP game with hidden functions: not supported"); return 0; } }
     else if (!(get(m_domain_get, "mono_domain_get") & get(m_invoke, "mono_runtime_invoke") & get(m_assembly_open, "mono_domain_assembly_open") & get(m_get_image, "mono_assembly_get_image") & get(m_class_from_name, "mono_class_from_name") & get(m_get_method, "mono_class_get_method_from_name"))) { Status("Error: Mono runtime does not fit"); return 0; }
-    if (!g_il2cpp) { get(m_obj_class, "mono_object_get_class"); get(m_class_name, "mono_class_get_name"); }
+    if (!g_il2cpp) { get(m_obj_class, "mono_object_get_class"); get(m_class_name, "mono_class_get_name"); get(m_to_string, "mono_object_to_string"); get(m_utf8, "mono_string_to_utf8"); }
     LoadLibraryW((g_dir + L"\\openxr_loader.dll").c_str()); if (HMODULE c = LoadLibraryW((g_dir + L"\\guvr_core.dll").c_str())) if (auto f = (void(*)())GetProcAddress(c, "guvr_pad_early")) f();
     Status("Waiting for the game window"); for (int i = 0; !g_wnd; i++) { EnumWindows(OnWnd, 0); if (i % 15 == 5) { EnumWindows(OnDialog, 0); EnumWindows(OnFailed, 0); if (g_failed) { Log("the game cannot start with these arguments"); Status("NO_PLAYER"); return 0; } } Sleep(200); }
     g_after = GetTickCount64() + 2500; DWORD tid = GetWindowThreadProcessId(g_wnd, nullptr);   // let the first scene load

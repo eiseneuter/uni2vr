@@ -67,8 +67,8 @@ namespace GUVR
         // frame rate limits: the headset paces the game
         public static void FrameLimits()
         {
-            if (QualitySettings.vSyncCount != 0) { QualitySettings.vSyncCount = 0; Once("VSync off"); }
-            Quality.Lod(); if (Application.targetFrameRate != -1) { Once("frame limit " + Application.targetFrameRate + " off"); Application.targetFrameRate = -1; }
+            if (Bare.VSync != 0) { Bare.VSync = 0; Once("VSync off"); }
+            Quality.Lod(); if (Bare.FrameRate != -1) { Once("frame limit " + Bare.FrameRate + " off"); Bare.FrameRate = -1; }
             if (Time.captureFramerate != 0) Time.captureFramerate = 0;
             if (!Application.runInBackground) Application.runInBackground = true;
         }

@@ -47,7 +47,7 @@ namespace GUVR
                 Transform tr = c.transform; Vector3 lp = tr.localPosition, op = tr.position; Quaternion lr = tr.localRotation, or = tr.rotation, r = t.cq * Quaternion.Inverse(t.mq); Rect rect = c.rect; Matrix4x4 was = c.projectionMatrix; float near = c.nearClipPlane; bool same = Mathf.Abs(near - gameNear) < 1e-4f, cut = Mathf.Abs(was[2, 0]) + Mathf.Abs(was[2, 1]) > 1e-4f;
                 try
                 {
-                    Vector3 np = t.cp + r * (p - t.mp); Quaternion nq = r * q; tr.position = np; tr.rotation = nq; c.rect = new Rect(0, 0, 1, 1); if (same) c.nearClipPlane = eyeNear; Matrix4x4 m = lens(eye, c.nearClipPlane, c.farClipPlane); if (cut) Cut(ref m, was, op, or, np, nq); c.projectionMatrix = m; c.Render();
+                    Vector3 np = t.cp + r * (p - t.mp); Quaternion nq = r * q; tr.position = np; tr.rotation = nq; c.rect = new Rect(0, 0, 1, 1); if (same) c.nearClipPlane = eyeNear; Matrix4x4 m = lens(eye, c.nearClipPlane, c.farClipPlane); if (cut) Cut(ref m, was, op, or, np, nq); c.projectionMatrix = m; Bare.Render(c);
                 }
                 finally { c.nearClipPlane = near; if (cut) c.projectionMatrix = was; else c.ResetProjectionMatrix(); c.rect = rect; tr.localPosition = lp; tr.localRotation = lr; }
             }
