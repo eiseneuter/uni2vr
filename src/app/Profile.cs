@@ -216,7 +216,7 @@ namespace GUVR.App
         Item Choose(string label, string key, string def, string text, string[] o) { Item i = New(Kind.Choice, label, key, text); i.def = def; i.vals = o.Select(x => x.Split('|')[0]).ToArray(); i.names = o.Select(x => x.Split('|')[1]).ToArray(); return i; }
         protected override void Slider(string label, string key, float def, float min, float max, float step, float mul, string unit, string text) { Item i = New(Kind.Slider, label, key, text); i.def = def.ToString(CultureInfo.InvariantCulture); i.min = min; i.max = max; i.step = step; i.mul = mul; i.unit = unit; }
         protected override void Pair(string label, string k1, string d1, string k2, string d2, string text, string[] o1, string[] o2) { Item i = Choose(label, k1, d1, text, o1); i.kind = Kind.Pair; Item b = Choose(label, k2, d2, text, o2); sheet.Items.Remove(b); i.second = b; last = i; }
-        protected override void Effect(string label, string key, string text) { Item i = New(Kind.Effect, label, key, text); i.names = new[] { "Off", "Game Default" }; i.vals = new[] { "0", "1" }; }
+        protected override void Effect(string label, string key, string text) { Item i = New(Kind.Effect, label, key, text); i.names = new[] { "Off", "Game" }; i.vals = new[] { "0", "1" }; }
 
         // ---- values ----
         void Put(string k, string v) { string g = sel(); Ini f = g == null ? Ini.Global : Ini.For(g); string off = Unset(k); if (off != null && v != null && Cfg.B(off, true)) f.Set(off, "0"); f.Set(k, v); f.Save(); Read(); }

@@ -84,7 +84,7 @@ namespace GUVR
             string[] fx = { "motionblur|Motion Blur", "dof|Depth of Field", "blur|Menu Blur", "grain|Film Grain", "chromatic|Chromatic Aberration", "vignette|Vignette", "distortion|Lens Distortion", "temporal|Game TAA", "ssr|Screen Space Reflections", "lensdirt|Lens Dirt" };
             foreach (string s in fx) { string[] p = s.Split('|'); Effect(p[1], p[0], "Off is recommended for VR. On: the game's own setting applies."); }
             Effect("Camera Shake", "camerashake", "Off: strong camera shakes (crashes, explosions, earthquakes) are smoothed. In VR they cause double images.");
-            Choice("Screen Overlays", "HideVeil", "1", "Darkening, masks and frames a game lays over the whole screen, in the HUD or as a camera effect.", "1|Off", "0|Game Default");
+            Choice("Screen Overlays", "HideVeil", "1", "Darkening, masks and frames a game lays over the whole screen, in the HUD or as a camera effect.", "1|Off", "0|Game");
             Tab("Weapon");
             Group("Weapon");
             Left(); Toggle("Weapon in Main Hand", "WeaponInHand", "1", "On: the weapon follows the main hand. Off: it stays where the game shows it.");

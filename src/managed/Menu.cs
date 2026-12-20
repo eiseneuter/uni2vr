@@ -34,7 +34,7 @@ namespace GUVR
         Item Row(string key) { foreach (Tab t in tabs) foreach (Item i in t.items) if (Is(i, key)) return i; foreach (Item i in tops) if (Is(i, key)) return i; foreach (Item i in foots) if (Is(i, key)) return i; return new Item(); }
         static bool Is(Item i, string key) { return i.key == key || (i.key == null && i.label == key); }
         protected override void Full() { cur.items[cur.items.Count - 1].full = true; }
-        protected override void Effect(string label, string key, string help) { New(Kind.Effect, label, key, help).names = new[] { "Off", "Game Default" }; }
+        protected override void Effect(string label, string key, string help) { New(Kind.Effect, label, key, help).names = new[] { "Off", "Game" }; }
         protected override void Add(string n) { cur = new Tab(); cur.name = n; tabs.Add(cur); }
         Item New(Kind k, string label, string key, string help)
         {
