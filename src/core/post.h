@@ -117,10 +117,10 @@ static bool MergeUi(ID3D11Texture2D* b, ID3D11Texture2D* w, ID3D11Texture2D* g) 
 }
 static void MenuDot(ID3D11RenderTargetView* v, int w, int h, int ox, int oy, bool up);
 // menu: our own menu, as large as the window allows, in its middle
-static void DrawMirror(ID3D11Texture2D* to, ID3D11Texture2D* eye, bool ui, ID3D11Texture2D* menu) {
+static void DrawMirror(ID3D11Texture2D* to, ID3D11Texture2D* eye, bool ui, ID3D11Texture2D* menu, bool portal) {
     if (!to || !eye || g_postState != 2) return; D3D11_TEXTURE2D_DESC d, e; to->GetDesc(&d); eye->GetDesc(&e); DXGI_FORMAT f = d.Format; bool enc = f == DXGI_FORMAT_R8G8B8A8_UNORM || f == DXGI_FORMAT_B8G8R8A8_UNORM, gm; if (f == DXGI_FORMAT_R8G8B8A8_TYPELESS) f = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB; else if (f == DXGI_FORMAT_B8G8R8A8_TYPELESS) f = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
     CD3D11_RENDER_TARGET_VIEW_DESC rd(D3D11_RTV_DIMENSION_TEXTURE2D, f); ComPtr<ID3D11RenderTargetView> v; auto s = ViewOf(eye, gm); if (!s || FAILED(g_dev->CreateRenderTargetView(to, &rd, &v))) return; ui = ui && g_uiOk;
-    float cut = (float)d.Height / d.Width * e.Width / e.Height, mh = min(d.Height * .86f, d.Width * .86f * .75f), mw = mh / .75f; bool mg; ComPtr<ID3D11ShaderResourceView> ms; if (menu) ms = ViewOf(menu, mg);
+    float cut = portal ? 1.f : (float)d.Height / d.Width * e.Width / e.Height, mh = min(d.Height * .86f, d.Width * .86f * .75f), mw = mh / .75f; bool mg; ComPtr<ID3D11ShaderResourceView> ms; if (menu) ms = ViewOf(menu, mg);
     float cb[8] = {cut < 1 ? cut : 1, mw / d.Width, mh / d.Height, 0, gm ? 1.f : 0.f, enc ? 1.f : 0.f, ui ? 1.f : 0.f, ms ? 1.f : 0.f}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, cb, 0, 0); Pass(p_mirror.Get(), {s.Get(), ui ? g_ui.srvS.Get() : nullptr, ms.Get()}, v.Get(), d.Width, d.Height);
     if (ms) MenuDot(v.Get(), (int)mw, (int)mh, (int)((d.Width - mw) / 2), (int)((d.Height - mh) / 2), true);
 }
@@ -157,18 +157,33 @@ static bool Temporal(int in, int eye, const float* e, const float* fov, int w, i
     int n = 1 - t.at; Pass(p_taa.Get(), {g_tmp[in].srv.Get(), t.t[t.at].srv.Get()}, t.t[n].rtv.Get(), w, h); t.at = n; t.valid = e[0] > .5f; memcpy(t.q, q, 16); memcpy(t.p, e + 5, 12); Pass(p_copy.Get(), {t.t[n].srv.Get()}, g_tmp[1 - in].rtv.Get(), w, h); return true;
 }
 // Smooths edges at the rendered size (or the output size if that is smaller), sharpens, scales. dst is the sRGB view of the headset picture.
-static void BlitEye(ID3D11Texture2D* src, ID3D11RenderTargetView* dst, int W, int H, int eye, const float* e, const float* fov) {
-    int aa = g_aa; float sh = g_sharp, bl = g_low; bool tone = fabsf(bl) > .001f; D3D11_TEXTURE2D_DESC d = {}; if (src) src->GetDesc(&d); int w = d.Width, h = d.Height; bool big = w > W + W / 50 || h > H + H / 50; if (aa >= 3) sh = max(sh, aa == 5 ? .16f : .11f); /* mixing pictures costs a little sharpness */ if ((aa == 0 && sh <= 0 && !big && !tone) || !src || g_postState != 2) { Blit(src, dst, W, H); return; }
-    if (!MakeTmp(w, h)) { Blit(src, dst, W, H); return; }
-    float cb[8] = {1.f / w, 1.f / h, (float)w, (float)h, sh, 0, 0, 0}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, cb, 0, 0); Blit(src, g_tmp[0].rtvS.Get(), w, h); int cur = 0;
+static bool BlitEye(ID3D11Texture2D* src, ID3D11RenderTargetView* dst, int W, int H, int eye, const float* e, const float* fov, const float* window) {
+    // vicon draws C + (X*x + Y*y)/2. With aspect 1 it maps the full
+    // Unity texture, bottom left (0,0) to top right (1,1). Blit clears
+    // the surround and samples it once, before the usual eye filters.
+    ID3D11VertexShader* quad = nullptr;
+    int aa = g_aa;
+    if (window) {
+        float cb[32] = {};
+        cb[16] = .5f; cb[17] = 1.f;
+        memcpy(cb + 20, window, 12 * sizeof(float));
+        g_ctx->UpdateSubresource(g_cb2.Get(), 0, nullptr, cb, 0, 0);
+        g_ctx->VSSetConstantBuffers(1, 1, g_cb2.GetAddressOf());
+        quad = v_icon.Get();
+        g_hist[eye].valid = false;
+        if (aa >= 3) aa = 2;  // no temporal reprojection across the window edge
+    }
+    float sh = g_sharp, bl = g_low; bool tone = fabsf(bl) > .001f; D3D11_TEXTURE2D_DESC d = {}; if (src) src->GetDesc(&d); int w = d.Width, h = d.Height; bool big = w > W + W / 50 || h > H + H / 50; if (aa >= 3) sh = max(sh, aa == 5 ? .16f : .11f); /* mixing pictures costs a little sharpness */ if ((aa == 0 && sh <= 0 && !big && !tone) || !src || g_postState != 2) return Blit(src, dst, W, H, -1, quad);
+    if (!MakeTmp(w, h)) return Blit(src, dst, W, H, -1, quad);
+    float cb[8] = {1.f / w, 1.f / h, (float)w, (float)h, sh, 0, 0, 0}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, cb, 0, 0); if (!Blit(src, g_tmp[0].rtvS.Get(), w, h, -1, quad)) return false; int cur = 0;
     if (aa == 2 || aa == 4 || aa == 5) {
         Pass(p_edge.Get(), {g_tmp[0].srv.Get()}, g_tmp[2].rtv.Get(), w, h, true); Pass(p_weight.Get(), {g_tmp[2].srv.Get(), t_area.Get(), t_search.Get()}, g_tmp[3].rtv.Get(), w, h, true);
-        bool last = aa == 2 && sh <= 0 && !tone && w == W && h == H; Pass(p_blend.Get(), {g_tmp[0].srvS.Get(), g_tmp[3].srv.Get()}, last ? dst : g_tmp[1].rtvS.Get(), w, h); if (last) return; cur = 1;
+        bool last = aa == 2 && sh <= 0 && !tone && w == W && h == H; Pass(p_blend.Get(), {g_tmp[0].srvS.Get(), g_tmp[3].srv.Get()}, last ? dst : g_tmp[1].rtvS.Get(), w, h); if (last) return true; cur = 1;
     } else if (aa == 1) { Pass(p_fxaa.Get(), {g_tmp[0].srv.Get()}, g_tmp[1].rtv.Get(), w, h); cur = 1; }
     if (aa >= 3 && Temporal(cur, eye, e, fov, w, h)) cur = 1 - cur;
     if (sh > 0) { Pass(p_sharp.Get(), {g_tmp[cur].srv.Get()}, g_tmp[1 - cur].rtv.Get(), w, h); cur = 1 - cur; }
     if (tone) { float c3[8] = {bl}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c3, 0, 0); Pass(p_tone.Get(), {g_tmp[cur].srv.Get()}, g_tmp[1 - cur].rtv.Get(), w, h); cur = 1 - cur; }
-    if (big) { float c2[8] = {1.f / W, 1.f / H}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c2, 0, 0); } Pass(big ? p_down.Get() : p_copy.Get(), {g_tmp[cur].srvS.Get()}, dst, W, H);
+    if (big) { float c2[8] = {1.f / W, 1.f / H}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c2, 0, 0); } Pass(big ? p_down.Get() : p_copy.Get(), {g_tmp[cur].srvS.Get()}, dst, W, H); return true;
 }
 // aa: 0 none, 1 FXAA, 2 SMAA, 3 temporal, 4 both
 API void guvr_tone(float black) { g_low = black < -.3f ? -.3f : black > .3f ? .3f : black; }
