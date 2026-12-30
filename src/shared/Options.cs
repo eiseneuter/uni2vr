@@ -135,6 +135,7 @@ namespace GUVR
             Tab("Weapon");
             Group("Weapon");
             Left(); Toggle("Weapon in Main Hand", "WeaponInHand", "1", "On: the weapon follows the main hand. Off: it stays where the game shows it.");
+            Toggle("Two-Hand Aim", "TwoHandAim", "0", "In hand-aim gameplay, hold the support grip with the controllers apart to steady the aim. Release the grip to return to one hand.");
             Toggle("Auto Size", "HandScaleAuto", "1", "Corrects weapons and arms the game places tiny or huge in front of the camera.");
             Toggle("Hide Right Arm", "HideRightArm", "1", "The right hand too. A model with both arms in one only disappears when both are on.");
             Toggle("Hide Left Arm", "HideLeftArm", "1", "The game's arms keep their own pose on the weapon. Hidden, the controller holds the weapon alone.");
@@ -151,6 +152,7 @@ namespace GUVR
             Choice("Color", "ReticleColor", "white", "Color of the crosshair in the world. A dark edge keeps it visible on bright ground.", "white|White", "green|Green", "red|Red", "cyan|Cyan", "yellow|Yellow", "magenta|Magenta");
             Tab("Controls");
             Left(); Choice("Main Hand", "MainHand", "right", "Swaps both controllers: aiming, weapon, triggers, A/B and X/Y, walking and turning stick. The Menu button stays on the left controller.", "right|Right", "left|Left");
+            Toggle("Hand Contact Haptics", "HandContactHaptics", "0", "A light controller pulse when your hand reaches a nearby solid surface with visible geometry.");
             Choice("Aim", "Aim", "hand", "Hand: the main hand aims in game and menus. Head: you aim with your view in game, menus still use the hand.", "hand|Hand", "head|Head");
             cond = delegate { return Cfg.S("MainHand", "right") != "left" && !Cfg.B("KeyMap", false); }; Choice("Right Stick", "RightStick", "turn", "Turn: the stick turns you. Game: it goes straight to the game, for games that use it for something else, and you turn with your body. In third person games it always belongs to the game.", "turn|Turn", "game|Game");
             cond = delegate { return Cfg.S("MainHand", "right") == "left" && !Cfg.B("KeyMap", false); }; Choice("Left Stick", "RightStick", "turn", "Turn: the stick turns you. Game: it goes straight to the game, for games that use it for something else, and you turn with your body. In third person games it always belongs to the game.", "turn|Turn", "game|Game");

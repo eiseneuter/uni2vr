@@ -225,9 +225,9 @@ namespace GUVR
 #endif
 
 #if IL2CPP
-    public class Rig : RigBase
+    public partial class Rig : RigBase
 #else
-    public class Rig : MonoBehaviour
+    public partial class Rig : MonoBehaviour
 #endif
     {
         const int UiLayerMask = 1 << 5;
@@ -265,7 +265,7 @@ namespace GUVR
         public void Apply()
         {
             userScale = Cfg.F("WorldSize", 1f); lockHorizon = Cfg.B("LockHorizon", true); uiHeight = Cfg.F("UiHeight", 0); uiScale = Cfg.F("UiScale", 1f); string k = Cfg.S("KeepEffects", ""); if (k != keepFx) { keepFx = k; Effects.ReadCfg(); }
-            string a = Cfg.S("AntiAliasing", "smaa").ToLower(); if (a == "taa" || a.StartsWith("msaa")) a = "calm"; if (a == "ssaa") a = "smaa";   /* no longer offered, still in old profiles */ taa = a == "calm" || a == "calmsharp"; taaSharp = a == "calmsharp"; smooth = a != "none"; baseRes = Cfg.F("ResolutionScale", 1f); if (!Cfg.B("ResolutionAuto", false)) autoRes = 1; resScale = Mathf.Clamp(baseRes * autoRes * memRes, .3f, 2.5f); if (Cfg.S("Reticle", "auto") == "0") { Cfg.Set("Reticle", "auto"); Cfg.Set("ReticleShow", "never"); } Native.guvr_symmetric(Fixes.On(Fix.SameEyes) && !Cfg.B("SkipEdge", false) ? 1 : 0); Native.guvr_front(Cfg.B("KeepFront", false) ? 1 : 0); calmShake = Array.IndexOf(Cfg.List("KeepEffects"), "camerashake") < 0; Native.guvr_lefty(Cfg.S("MainHand", "right") == "left" ? 1 : 0); Lang.Use(Cfg.S("Language", "en")); Native.guvr_menu_font(Lang.Font); Quality.Changed(); Native.guvr_post(a == "fxaa" ? 1 : a == "none" ? 0 : a == "calm" ? 4 : a == "calmsharp" ? 5 : 2, Cfg.F("Sharpness", .5f)); Native.guvr_tone((1 - Mathf.Clamp(Cfg.F("Contrast", 1), .5f, 1.5f)) * .25f);
+            string a = Cfg.S("AntiAliasing", "smaa").ToLower(); if (a == "taa" || a.StartsWith("msaa")) a = "calm"; if (a == "ssaa") a = "smaa";   /* no longer offered, still in old profiles */ taa = a == "calm" || a == "calmsharp"; taaSharp = a == "calmsharp"; smooth = a != "none"; baseRes = Cfg.F("ResolutionScale", 1f); if (!Cfg.B("ResolutionAuto", false)) autoRes = 1; resScale = Mathf.Clamp(baseRes * autoRes * memRes, .3f, 2.5f); if (Cfg.S("Reticle", "auto") == "0") { Cfg.Set("Reticle", "auto"); Cfg.Set("ReticleShow", "never"); } Native.guvr_symmetric(Fixes.On(Fix.SameEyes) && !Cfg.B("SkipEdge", false) ? 1 : 0); Native.guvr_front(Cfg.B("KeepFront", false) ? 1 : 0); calmShake = Array.IndexOf(Cfg.List("KeepEffects"), "camerashake") < 0; ResetHandContact(); Native.guvr_lefty(Cfg.S("MainHand", "right") == "left" ? 1 : 0); Lang.Use(Cfg.S("Language", "en")); Native.guvr_menu_font(Lang.Font); Quality.Changed(); Native.guvr_post(a == "fxaa" ? 1 : a == "none" ? 0 : a == "calm" ? 4 : a == "calmsharp" ? 5 : 2, Cfg.F("Sharpness", .5f)); Native.guvr_tone((1 - Mathf.Clamp(Cfg.F("Contrast", 1), .5f, 1.5f)) * .25f);
         }
         bool smooth, calmShake = true; // games drawn the simple way may smooth their edges in hardware: the eyes get what the game has chosen
         void GameMsaa() { int n = !smooth || main == null ? 1 : Mathf.Clamp(Quality.Samples(main), 1, 4); msaa = n > 2 ? 4 : n > 1 ? 2 : 1; }
@@ -356,26 +356,28 @@ namespace GUVR
         {
             Hitches(); late = false; ResumeFlat(); SkinBack(); FovBack(); int state = GameVr.Gone() ? Native.guvr_poll() : 0;
             if (state == 1 && !Setup()) { UiHome(); return; }
-            if (state == 0 || state == 3) { UiHome(); if (ready) { ready = false; RestoreCanvases(); Veil.Restore(); Native.guvr_status("Headset disconnected, waiting"); } return; }
+            if (state == 0 || state == 3) { ResetHandContact(); ctl.ResetTwoHand(); UiHome(); if (ready) { ready = false; RestoreCanvases(); Veil.Restore(); Native.guvr_status("Headset disconnected, waiting"); } return; }
             Effects.FrameLimits();
             int slot = Native.guvr_begin_frame(f); if (slot == -2) { if (lastSlot >= 0) Native.Submit(renderEvent, lastSlot); return; } if (slot >= 0) lastSlot = slot;
-            if (slot < 0) { UiHome(); return; } { int ew, eh; Native.guvr_eye_size(out ew, out eh); if (ew > 0 && (ew != baseW || eh != baseH)) { baseW = ew; baseH = eh; MakeEyes(); } }
+            if (slot < 0) { ResetHandContact(); ctl.ResetTwoHand(); UiHome(); return; } { int ew, eh; Native.guvr_eye_size(out ew, out eh); if (ew > 0 && (ew != baseW || eh != baseH)) { baseW = ew; baseH = eh; MakeEyes(); } }
             IntPtr l = IntPtr.Zero, r = IntPtr.Zero, u = IntPtr.Zero, mn = IntPtr.Zero, uw = IntPtr.Zero; float[] quad = null;
             try
             {
                 if (f[22] > 0.5f)
                 {
-                    if (Native.guvr_take_recenter() != 0) centerAt = Time.unscaledTime + 0.7f;   // headset put on, or recentered with the Oculus button
+                    if (Native.guvr_take_recenter() != 0) { ctl.ResetTwoHand(); centerAt = Time.unscaledTime + 0.7f; }   // headset put on, or recentered with the Oculus button
                     Count(); if (centerAt > 0 && Time.unscaledTime > centerAt) { centerAt = 0; haveCenter = false; } if (!haveCenter) { Recenter(); if (ctl.menu.open) ctl.menu.Place(); } CheckEyes(); Settle(); Cfg.FlushLater(); RunJobs();
-                    Gm.Mark("us: collect"); Collect(); int ms = MainShot(); bool w3 = ms >= 0; if (w3 && main != world[ms].cam) { main = world[ms].cam; ctl.Reset(); sameView = 0; foreach (Job j in jobs) j.next = 0; burst = true; Slow.Forget(); crossAll = null; Person(); }
+                    Gm.Mark("us: collect"); Collect(); int ms = MainShot(); bool w3 = ms >= 0; if (w3 && main != world[ms].cam) { main = world[ms].cam; ResetHandContact(); ctl.Reset(); sameView = 0; foreach (Job j in jobs) j.next = 0; burst = true; Slow.Forget(); crossAll = null; Person(); }
                     Level(w3); mainYaw = w3 ? Yaw(world[ms].rot) : 0; AutoMid(ms, Time.unscaledDeltaTime); if (!ctl.firstPerson && ms >= 0) Body.Watch(ctl.Walking, world[ms].real, Time.unscaledDeltaTime); Gm.Mark("us: controls"); ctl.Update(w3, w3 ? world[ms].real : Vector3.zero, w3 ? world[ms].rot : Quaternion.identity, ctl.viewYaw + Mathf.DeltaAngle(centerYaw, RoomYaw(HeadRot(0))), Time.unscaledDeltaTime); Lean(w3, w3 ? world[ms].rot : Quaternion.identity, Time.unscaledDeltaTime); NewInput.Frame(); NewInput.Watch(); NewInput.List(); Rewired.Frame(); FollowHud(); Ears.Place(ms < 0 ? Vector3.zero : bodyOn ? world[ms].pos : world[ms].real, Room() * (Head() - center) * worldScale, ToWorld(HeadRot(0)), bodyOn);
                     string dbg = Cfg.S("Debug", "0"); if (dbg != "0" && Bare.AnyKeyDown) foreach (KeyCode k in new KeyCode[] { KeyCode.Return, KeyCode.Space, KeyCode.Escape, KeyCode.E, KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.JoystickButton0, KeyCode.JoystickButton7 }) if (Input.GetKeyDown(k)) Log("game sees " + k + (k == KeyCode.Mouse0 ? " at " + Input.mousePosition : "")); if (dbg != "0" && (dbg == "2" || Time.unscaledTime > nextDebug)) { nextDebug = Time.unscaledTime + .5f; Log(ctl.Debug() + (w3 ? " pos " + world[ms].pos.Txt("F2") + " cam " + world[ms].real.Txt("F2") : "") + " W=" + KeyHeld(KeyCode.W) + " Up=" + KeyHeld(KeyCode.UpArrow) + (Mouse.Locked ? " locked" : " free")); }
+                    UpdateHandContact(ms);
                     Gm.Mark("us: aim, ui"); Aim(); HideUi(); NoScreen(); Alive(eye[0], ref eyePtr[0]); Alive(eye[1], ref eyePtr[1]); Alive(uiRT, ref uiPtr); Alive(uiWT, ref uiWPtr); Jitter();
                     Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff(); LookForFilm(); if (!OnScreen) Pixels.Away(uiCam, canvases); bool uiLast = w3 && Quality.Hd && byHand.Count == 0 && Fixes.On(Fix.UiLast); Gm.Mark("us: render ui"); if (!uiLast) RenderUi(); Gm.Mark("us: before eyes");
                     Native.guvr_panel(ctl.cursorOn && !cursorInWorld ? 8 : 0); Native.guvr_curve(PanelRadius()); Native.guvr_hud_live(folLive && folOn && !HudInWorld ? 1 : 0);
                     Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff(); Effects.BeforeEyes(); if (w3) { Twins.Look(world[ms].cam, world[ms].real, world[ms].rot, world[ms].fov); Domes.Look(world[ms].real); } Pinned.Begin(); foreach (Shot q in world) if (!q.over) Pinned.Set(q.cam, q.real, q.rot, q.pos, Anchor(q), q.fov, ctl.mode == Controls.Mode.Menu, worldScale); ByHand(uiRT); bool noHud = HudOff(w3, w3 ? world[ms].real : Vector3.zero); Native.guvr_hud_off(noHud ? 1 : 0); HudHide.Look(noHud, world, w3 ? world[ms].cam : null, w3 ? world[ms].real : Vector3.zero, w3 ? world[ms].rot : Quaternion.identity, worldScale); drawnBy.Clear(); foreach (Shot q in world) if (q.cam != null) drawnBy.Add(q.cam); try { TwoSizes.Before(drawnBy); Pinned.On(); HudHide.On(); if (w3) if (!Tilted) Billboards.On(ToWorld(Head()), mainYaw); FarOut(ms); Gm.Mark("drawing the left eye"); RenderEye(0); ByHand(uiWT); Gm.Mark("drawing the right eye"); if (Quality.Hd) Hdrp.Again(); RenderEye(1); if (uiLast) { Gm.Mark("panel"); Pinned.Off(); RenderUi(); } /* in HDRP the first camera of a frame decides about the light of the sky, and the panel has no sky */ Gm.Mark("Uni2VR"); } finally { TwoSizes.After(); Effects.AfterEyes(); FarBack(); ByHand(null); HudHide.Off(); Pinned.Off(); Billboards.Off(); Domes.Off(); } Body.Show(); FovWide(ms); WideCulling(ms); Entry.Keep();
                     l = eyePtr[0]; r = eyePtr[1]; u = uiPtr; uw = uiWPtr; quad = QuadPose(); More(ms); if (ctl.menu.open) mn = new IntPtr(1);
                 }
+                else { ResetHandContact(); ctl.ResetTwoHand(); }
             }
             finally
             {
@@ -514,7 +516,7 @@ namespace GUVR
         }
         float centerAt, mainYaw;
         public Vector3 Head() { return (HeadPos(0) + HeadPos(1)) * .5f; } public float LookYaw { get { return Yaw(ToWorld(HeadRot(0))); } } public Camera Main { get { return main; } } public float HeadYaw() { return RoomYaw(HeadRot(0)); } public Quaternion HeadTurn() { return HeadRot(0); } public Quaternion EyeTurn() { return ToWorld(HeadRot(0)); }
-        public void Recenter() { ctl.NoSlip(); center = Straight(); centerYaw = RoomYaw(HeadRot(0)); uiCenter = center; haveCenter = true; }
+        public void Recenter() { ResetHandContact(); ctl.ResetTwoHand(); ctl.NoSlip(); center = Straight(); centerYaw = RoomYaw(HeadRot(0)); uiCenter = center; haveCenter = true; }
         // Where the eyes are once the player looks straight ahead: looking down carries them forward and down about the neck. Centring on that would leave them beside the place set for the camera as soon as the
         // player looks up again. Whoever lies on their back and looks up has no straight ahead, there the eyes count as they are.
         Vector3 Straight()
@@ -1468,8 +1470,10 @@ namespace GUVR
         int aimShot = -1; Vector3 aimPoint, aimEyePos; Quaternion aimEyeRot; Material lineMat;
         void Aim()
         {
-            aimShot = -1; if (!ReticleWanted() || ctl.mode == Controls.Mode.Menu || ctl.mode == Controls.Mode.Pad && !ctl.firstPerson && ctl.handValid && !ctl.headAim || ctl.mode == Controls.Mode.Aim && bodyOn && !ctl.HandAims && !ctl.steady) { aimDepth.Reset(); return; }   /* third person: the hand aims only while the aim trigger is held, before that a reticle would follow the camera and not the hand. Through the eyes of the figure the camera follows the head calmly until a trigger is pulled: a reticle would only lag behind the view */
-            aimShot = MainShot(); if (aimShot < 0) return; Shot s = world[aimShot]; Quaternion look = ctl.mode == Controls.Mode.Aim && (ctl.leadYaw != 0 || ctl.leadPitch != 0) ? Tilt * Quaternion.Euler(Controls.Pitch(s.rot) + ctl.leadPitch, Yaw(s.rot) + ctl.leadYaw, 0) : s.rot; Vector3 dir = look * Vector3.forward; if (Cfg.B("Debug", false) && Time.unscaledTime > nextCast) { nextCast = Time.unscaledTime + 3; string h = ""; foreach (RaycastHit x in Physics.RaycastAll(s.real, dir, 30, -5)) { Renderer rr = x.collider.GetComponentInChildren<Renderer>(); h += " | " + x.distance.Txt("F2") + " " + Ty.Of(x.collider).Name + " " + x.collider.name + " layer " + x.collider.gameObject.layer + (x.collider.isTrigger ? " trigger" : "") + (rr == null ? " no renderer" : rr.enabled ? "" : " hidden") + " root " + x.collider.transform.root.name; } Log("aim ray:" + h); } /* behind the figure nothing can be aimed at */ float skip = !ctl.firstPerson && Body.Figure ? Mathf.Max(0, Vector3.Dot(Body.HeadAt - s.real, dir)) : 0; aimPoint = s.real + dir * aimDepth.Step(skip + Around(s.real + dir * skip, look, Cfg.F("ReticleMaxDistance", 60f)));
+            aimShot = -1; if (!ReticleWanted() || ctl.mode == Controls.Mode.Menu || ctl.mode == Controls.Mode.Pad && !ctl.firstPerson && ctl.handValid && !ctl.headAim || ctl.mode == Controls.Mode.Aim && bodyOn && !ctl.HandAims && !ctl.steady && ctl.TwoHandWeight == 0) { aimDepth.Reset(); return; }   /* third person: the hand aims only while the aim trigger is held, before that a reticle would follow the camera and not the hand. Through the eyes of the figure the camera follows the head calmly until a trigger is pulled: a reticle would only lag behind the view */
+            aimShot = MainShot(); if (aimShot < 0) return; Shot s = world[aimShot];
+            // AimLoop already corrects the gameplay camera for the blended hand target and pitch limit.
+            Quaternion look = ctl.mode == Controls.Mode.Aim && (ctl.leadYaw != 0 || ctl.leadPitch != 0) ? Tilt * Quaternion.Euler(Controls.Pitch(s.rot) + ctl.leadPitch, Yaw(s.rot) + ctl.leadYaw, 0) : s.rot; Vector3 dir = look * Vector3.forward; if (Cfg.B("Debug", false) && Time.unscaledTime > nextCast) { nextCast = Time.unscaledTime + 3; string h = ""; foreach (RaycastHit x in Physics.RaycastAll(s.real, dir, 30, -5)) { Renderer rr = x.collider.GetComponentInChildren<Renderer>(); h += " | " + x.distance.Txt("F2") + " " + Ty.Of(x.collider).Name + " " + x.collider.name + " layer " + x.collider.gameObject.layer + (x.collider.isTrigger ? " trigger" : "") + (rr == null ? " no renderer" : rr.enabled ? "" : " hidden") + " root " + x.collider.transform.root.name; } Log("aim ray:" + h); } /* behind the figure nothing can be aimed at */ float skip = !ctl.firstPerson && Body.Figure ? Mathf.Max(0, Vector3.Dot(Body.HeadAt - s.real, dir)) : 0; aimPoint = s.real + dir * aimDepth.Step(skip + Around(s.real + dir * skip, look, Cfg.F("ReticleMaxDistance", 60f)));
         }
         bool Lines()
         {
@@ -1740,8 +1744,19 @@ namespace GUVR
         }
         void HoldChildren()
         {
-            kids.Clear(); int m = MainShot(); Vector3 grip = Vector3.zero, hand = Vector3.zero; Quaternion turn = Quaternion.identity; float size = 1, near; bool held = m >= 0 && ctl.mode == Controls.Mode.Aim && ctl.firstPerson && !ctl.headAim && Cfg.B("WeaponInHand", true); if (held) { size = Cfg.F("HandScale", 1); hand = ToWorld(ctl.aimPos); near = NearModel(world[m]); grip = world[m].real + world[m].rot * new Vector3(Cfg.F("HandX", .14f), Cfg.F("HandY", -.16f), Cfg.F("HandZ", .4f)) * worldScale / near; /* arms drawn far in front come closer, but do not shrink all the way: they would look like toys */ size *= Mathf.Max(near, giants.ContainsKey(nearKey) ? 0 : Cfg.F("HandShrink", .75f));
-                /* the game's camera may look where the head looks (the figure turns with the head) or lag behind the hand: the weapon points where the controller points, turned about the grip */ if (ctl.handValid && Fixes.On(Fix.WeaponTurnsWithHand)) { Vector3 f = world[m].rot * Vector3.forward, h = ToWorld(ctl.aimRot) * Vector3.forward; Vector3 up = Up; if (Mathf.Abs(Vector3.Dot(f, up)) < .97f && Mathf.Abs(Vector3.Dot(h, up)) < .97f) turn = Quaternion.LookRotation(h, up) * Quaternion.Inverse(Quaternion.LookRotation(f, up)); } }
+            kids.Clear(); int m = MainShot(); Vector3 grip = Vector3.zero, hand = Vector3.zero; Quaternion turn = Quaternion.identity; float size = 1, near; bool held = m >= 0 && ctl.mode == Controls.Mode.Aim && ctl.firstPerson && !ctl.headAim && Cfg.B("WeaponInHand", true); if (held) { size = Cfg.F("HandScale", 1); hand = ToWorld(ctl.PlayAimPos); near = NearModel(world[m]); grip = world[m].real + world[m].rot * new Vector3(Cfg.F("HandX", .14f), Cfg.F("HandY", -.16f), Cfg.F("HandZ", .4f)) * worldScale / near; /* arms drawn far in front come closer, but do not shrink all the way: they would look like toys */ size *= Mathf.Max(near, giants.ContainsKey(nearKey) ? 0 : Cfg.F("HandShrink", .75f));
+                // The model turns about its grip even when the game camera follows the head or lags behind.
+                Vector3 f = world[m].rot * Vector3.forward, up = Up;
+                Quaternion q = ToWorld(ctl.PlayAimRot);
+                Vector3 h = q * Vector3.forward;
+                bool followsHand = ctl.handValid && Fixes.On(Fix.WeaponTurnsWithHand);
+                float weight = ctl.TwoHandWeight;
+                bool level = Mathf.Abs(Vector3.Dot(f, up)) < .97f && Mathf.Abs(Vector3.Dot(h, up)) < .97f;
+                if (followsHand && level)
+                    turn = Quaternion.LookRotation(h, up) * Quaternion.Inverse(Quaternion.LookRotation(f, up));
+                if (weight > 0)
+                    turn = Quaternion.Slerp(turn, q * Quaternion.Inverse(world[m].rot), weight);
+            }
             foreach (Shot s in world) { Transform t = s.cam.transform; for (int c = 0; c < t.childCount; c++) { Kid k; k.t = t.GetChild(c); k.cam = t; k.isCam = k.t.GetComponent<Camera>() != null; k.ls = k.t.localScale; k.pos = k.t.position; k.size = held && !k.isCam ? size : 1; k.rot = k.t.rotation; if (held && !k.isCam) { Rested(k.t, s.real, s.rot, ref k.pos, ref k.rot); k.pos = hand + turn * (k.pos - grip) * size; k.rot = turn * k.rot; if (size != 1) k.t.localScale = k.ls * size; } k.lp = k.t.localPosition; k.lr = k.t.localRotation; kids.Add(k); } }
             if (held) foreach (Transform t in extra) { if (t == null || !t.gameObject.activeInHierarchy) continue; Kid k; k.t = t; k.size = size; k.cam = world[m].cam.transform; k.isCam = false; k.ls = t.localScale; Vector3 tp = t.position; Quaternion tq = t.rotation; Rested(t, world[m].real, world[m].rot, ref tp, ref tq); k.pos = hand + turn * (tp - grip) * size; if (size != 1) t.localScale = k.ls * size; k.rot = turn * tq; k.lp = t.localPosition; k.lr = t.localRotation; kids.Add(k); }
             kids.Sort(delegate(Kid a, Kid b) { return Depth(a.t).CompareTo(Depth(b.t)); });
