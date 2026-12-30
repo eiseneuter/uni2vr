@@ -98,7 +98,11 @@ namespace GUVR
             Toggle("Dynamic Resolution", "ResolutionAuto", "0", "Lowers the resolution while the GPU cannot hold the headset refresh rate, raises it again afterwards.\nGPU: helps. CPU: no help.");
             Right(); Toggle("Show FPS", "ShowFps", "0", "Small display at the top left of the view: frames per second, and how busy CPU and GPU are. Orange: this one is the limit.\nThe help text of the other options says which of the two they relieve.");
             Toggle("Skip Unseen Edge", "SkipEdge", "0", "Leaves out the part of the picture the headset never shows. Up to a third fewer pixels, no loss of sharpness. Turn it off if light, fog or shadows differ between the eyes.\nGPU: helps. CPU: no help.");
-            Toggle("Foveated Rendering", "Foveated", "0", "Draws the outer parts of the view coarser, the middle stays sharp. NVIDIA GTX 16 and RTX only.\nGPU: helps. CPU: no help.");
+            Toggle("Foveated Rendering", "Foveated", "0", "Keeps the center sharp while shading the edges at lower detail. Requires NVIDIA VRS on Direct3D 11 or Unity 6.1+ scene VRS on Direct3D 12.");
+            cond = delegate { return Cfg.B("Foveated", false); };
+            Toggle("Eye-Tracked Foveation", "GazeFoveation", "0", "Uses OpenXR eye tracking to keep the area you look at sharp. Falls back to the fixed center if tracking is unavailable. Enabling may require a restart.");
+            Toggle("Visibility Mask", "VisibilityMask", "0", "Uses the headset's hidden areas for coarser shading. Leaves the desktop mirror eye unmasked. Enabling may require a restart.");
+            cond = null;
             Toggle("Occlusion Culling", "OcclusionCulling", "0", "Does not draw what is hidden behind walls, if the game is made for it. Helps most indoors. Turn it off if objects pop in.\nCPU: helps. GPU: helps a little.");
             Choice("Shadows", "Shadows", "game", "Reduced: half the distance and coarser. Relieves CPU and GPU. No effect in some newer games (HDRP).\nCPU: helps. GPU: helps.", "game|Game", "less|Reduced", "off|Off");
             Stats();
@@ -111,10 +115,13 @@ namespace GUVR
             Slider("Camera: X Lateral", "CamX", 0, -150, 150, .01f, 100, "cm", "Moves the view sideways from where the game puts its camera.");
             Slider("Camera: Z Distance", "CamZ", 0, -150, 150, .01f, 100, "cm", "Moves the view forward or back from where the game puts its camera.");
             Choice("D3D Compatibility", "Dx9", "1", "Forces Direct3D 11 in games made before Unity 2018. Try it if the picture stays black. Some games then draw fog, water or colors wrong. Applies at the next start.", "1|Off", "0|On");
+            Toggle("Direct3D 12 (experimental)", "Dx12", "0", "Requests native Direct3D 12 at the next launch of newer games. Requires Unity graphics fences and external texture support.");
             Toggle("Aim Beam and Dot", "AimShow", "1", "Off: neither beam nor dot while the controller points at the game's menus. Clicking still works. The in-game menu of Uni2VR keeps both.");
             cond = delegate { return Cfg.B("AimShow", true); }; Toggle("Aim Beam", "AimBeam", "1", "Blue beam from the controller while it points at menus."); cond = null;
-            Right(); Slider("World Scale", "WorldSize", 1, .1f, 10, .01f, 100, "%", "Higher: the world appears smaller and the 3D effect stronger. Changing it turns Auto World Scale off.");
+            Right(); Toggle("Stereo Portal", "StereoPortal", "0", "Play through a fixed 1.8 m window two metres ahead. Lean to look around, use the game's controls to aim. Press End to place it again. The HUD stays on the window.");
+            Slider("World Scale", "WorldSize", 1, .1f, 10, .01f, 100, "%", "Higher: the world appears smaller and the 3D effect stronger. Changing it turns Auto World Scale off.");
             Toggle("Auto World Scale", "WorldScaleAuto", "1", "First person: measures the in-game eye height and corrects worlds that are too large or too small.");
+            Toggle("Physical Roomscale", "Roomscale", "0", "Single-player only. Adds room movement to the game's own Move call on supported 64-bit Mono games. Requires a single Player-tagged CharacterController with the first-person camera under it. Other games keep normal leaning.");
             Toggle("Lock Horizon", "LockHorizon", "1", "The game can no longer roll or pitch the view.");
             Toggle("Wide Field of View", "WideFov", "0", "Try it if things vanish at the edges of the view. In some games it shifts markers, zoom or aiming.");
             Toggle("Fix Clipping Objects", "KeepObjects", "0", "Try it if objects pop in and out when you look around: the game can no longer hide what its flat camera does not see. Takes full effect after the next loading. Costs performance.\nCPU or GPU: turn it off.");
@@ -135,6 +142,7 @@ namespace GUVR
             Tab("Weapon");
             Group("Weapon");
             Left(); Toggle("Weapon in Main Hand", "WeaponInHand", "1", "On: the weapon follows the main hand. Off: it stays where the game shows it.");
+            Toggle("Two-Hand Aim", "TwoHandAim", "0", "In hand-aim gameplay, hold the support grip with the controllers apart to steady the aim. Release the grip to return to one hand.");
             Toggle("Auto Size", "HandScaleAuto", "1", "Corrects weapons and arms the game places tiny or huge in front of the camera.");
             Toggle("Hide Right Arm", "HideRightArm", "1", "The right hand too. A model with both arms in one only disappears when both are on.");
             Toggle("Hide Left Arm", "HideLeftArm", "1", "The game's arms keep their own pose on the weapon. Hidden, the controller holds the weapon alone.");
@@ -151,6 +159,7 @@ namespace GUVR
             Choice("Color", "ReticleColor", "white", "Color of the crosshair in the world. A dark edge keeps it visible on bright ground.", "white|White", "green|Green", "red|Red", "cyan|Cyan", "yellow|Yellow", "magenta|Magenta");
             Tab("Controls");
             Left(); Choice("Main Hand", "MainHand", "right", "Swaps both controllers: aiming, weapon, triggers, A/B and X/Y, walking and turning stick. The Menu button stays on the left controller.", "right|Right", "left|Left");
+            Toggle("Hand Contact Haptics", "HandContactHaptics", "0", "A light controller pulse when your hand reaches a nearby solid surface with visible geometry.");
             Choice("Aim", "Aim", "hand", "Hand: the main hand aims in game and menus. Head: you aim with your view in game, menus still use the hand.", "hand|Hand", "head|Head");
             cond = delegate { return Cfg.S("MainHand", "right") != "left" && !Cfg.B("KeyMap", false); }; Choice("Right Stick", "RightStick", "turn", "Turn: the stick turns you. Game: it goes straight to the game, for games that use it for something else, and you turn with your body. In third person games it always belongs to the game.", "turn|Turn", "game|Game");
             cond = delegate { return Cfg.S("MainHand", "right") == "left" && !Cfg.B("KeyMap", false); }; Choice("Left Stick", "RightStick", "turn", "Turn: the stick turns you. Game: it goes straight to the game, for games that use it for something else, and you turn with your body. In third person games it always belongs to the game.", "turn|Turn", "game|Game");
