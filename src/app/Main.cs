@@ -26,10 +26,17 @@ namespace GUVR.App
                 // started again by itself with administrator rights: the first window is just closing, the game it was for goes on
                 if (a.Length > 0 && a[0] == "--admin") { if (!first) try { first = m.WaitOne(10000); } catch (AbandonedMutexException) { first = true; } if (a.Length > 1) MainForm.Carry = a[1]; }
                 if (!first && !(a.Length > 1 && a[0] == "--start") && !(a.Length > 0 && (a[0] == "--list" || a[0] == "--profiles"))) { if (a.Length == 0) MessageBox.Show(Lang.T("Uni2VR is already running."), "Uni2VR"); return 1; }
+                Game prefixGame = null;
+                if (a.Length > 0 && a[0] == "--same-prefix")
+                {
+                    prefixGame = a.Length == 2 ? LaunchPlan.PrefixGame(a[1]) : null;
+                    string problem = LaunchPlan.Problem(prefixGame);
+                    if (problem != null) { MessageBox.Show(problem, "Uni2VR"); return 2; }
+                }
                 Engine.Init(); if (a.Length > 1 && a[0] == "--start") return Test(a);
                 if (a.Length > 0 && a[0] == "--profiles") { Lang.Use(Ini.Global.Get("Language") ?? "en"); Profiles.Upgrade(null); ProfileText.All(null); return 0; }   // writes the comments of all profiles anew
                 if (a.Length > 0 && a[0] == "--list") { File.WriteAllLines(Path.Combine(Engine.Root, "logs", "games.txt"), Game.Scan(new string[0]).Select(g => (g.Vr ? "VR  " : "FLAT") + "\t" + g.AppId + "\t" + g.Unity + "\t" + (g.X64 ? "x64" : "x86") + "\t" + g.State + "\t" + g.Name)); return 0; }
-                if (a.Length > 0 && a[0] == "--sim") Engine.Simulate = 1; Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += (s, e) => Fault(e.Exception); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); do { MainForm.Again = false; Lang.Use(Ini.Global.Get("Language") ?? "en"); Theme.Use(Ini.Global.Get("Theme") == "light"); Application.Run(new MainForm()); } while (MainForm.Again); return 0;
+                if (a.Length > 0 && a[0] == "--sim") Engine.Simulate = 1; Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += (s, e) => Fault(e.Exception); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); do { MainForm.Again = false; Lang.Use(Ini.Global.Get("Language") ?? "en"); Theme.Use(Ini.Global.Get("Theme") == "light"); Application.Run(new MainForm(prefixGame)); } while (MainForm.Again); return 0;
             }
         }
         // GUVR.exe --start <exe> [simulate] [seconds] [extra game arguments]: without window, for tests
@@ -64,8 +71,11 @@ namespace GUVR.App
             for (int n = 0; n < cs.Length; n++) { t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cs.Length)); cs[n].Margin = new Padding(n == 0 ? 0 : 4, 0, n == cs.Length - 1 ? 0 : 4, 0); cs[n].Dock = DockStyle.Fill; t.Controls.Add(cs[n], n, 0); }
             t.ResumeLayout(); return t;
         }
-        public MainForm()
+        readonly Game prefixGame;
+        public MainForm(Game prefixGame = null)
         {
+            this.prefixGame = prefixGame;
+            exe.Enabled = prefixGame == null;
             Text = "Uni2VR " + Options.Named + (Dev ? " developer build" : "") + " - Unity Games in VR"; Font = Theme.Letters(9.25f); BackColor = Bg; ForeColor = Fg; AutoScaleMode = AutoScaleMode.None;   /* see Grow */ ClientSize = new Size(1420, 820); MinimumSize = new Size(1180, 640); using (Stream ico = typeof(MainForm).Assembly.GetManifestResourceStream("app.ico")) Icon = new Icon(ico); StartPosition = FormStartPosition.CenterScreen; HandleCreated += (s, e) => Theme.Frame(this);
             TableLayoutPanel t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(14) }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 600)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); Controls.Add(t);
             TableLayoutPanel left = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Margin = new Padding(0, 0, 18, 0) }; left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -102,7 +112,14 @@ namespace GUVR.App
             list.Picked += () => { if (profile.Helping) { profile.ShowHelp(false); help.Active = false; help.Invalidate(); } LoadOptions(); }; list.Started += async () => await StartVr(); list.Dropped += f => ImportFiles(f);
             vr.Click += async (s, e) => await StartVr(); flat.Click += async (s, e) => await StartFlat(); exe.Click += async (s, e) => await StartExe(); imp.Click += (s, e) => Import(); exp.Click += (s, e) => Export(); del.Click += (s, e) => Remove(); dir.Click += (s, e) => { string k = Sel, f = k == null ? null : Profiles.Of(k); if (f == null || !File.Exists(f)) Open(Profiles.Dir); else Process.Start("explorer.exe", "/select,\"" + f + "\""); };
             log.Click += (s, e) => { string k = Sel ?? (now == null ? "" : now.Key), f = Path.Combine(Engine.Root, "logs", k + ".log"); Open(File.Exists(f) ? f : Path.Combine(Engine.Root, "logs")); };
-            timer.Interval = 1000; timer.Tick += async (s, e) => await Tick(); Shown += async (s, e) => { Engine.Log("Uni2VR " + Options.Version + ", " + Environment.OSVersion.VersionString + ", automatic VR " + (auto.Checked ? "on" : "off")); Fill(); await Tick(); if (!IsDisposed) timer.Start(); }; FormClosed += (s, e) => timer.Dispose(); Show(Fg, Lang.T("Looking for running games..."), "", null, null); LoadOptions();
+            timer.Interval = 1000; timer.Tick += async (s, e) => await Tick();
+            Shown += async (s, e) =>
+            {
+                Engine.Log("Uni2VR " + Options.Version + ", " + Environment.OSVersion.VersionString + ", automatic VR " + (auto.Checked ? "on" : "off"));
+                if (prefixGame == null) Fill(); else { Remember(prefixGame); Select(prefixGame.Key); }
+                await Tick(); if (!IsDisposed) timer.Start();
+            };
+            FormClosed += (s, e) => timer.Dispose(); Show(Fg, Lang.T("Looking for running games..."), "", null, null); LoadOptions();
         }
         // the sizes above are those at 100 %: rows, buttons, gaps and the window grow with the scaling of Windows, as far as the screen has room
         void Grow()
@@ -144,12 +161,19 @@ namespace GUVR.App
                 // the newest one that can be read: another Unity program in the background must not hide the game
                 foreach (int pid in run.ContainsKey(Engine.GamePid) ? new[] { Engine.GamePid } : run.Keys.OrderByDescending(Proc.Started).ToArray())
                 {
-                    if (now != null && now.Pid == pid) break; string exe = run[pid]; Game g = await Task.Run(() => Game.FromRunning(exe, pid)); if (IsDisposed) return;
+                    if (now != null && now.Pid == pid) break;
+                    string exe = run[pid]; if (prefixGame != null && !prefixGame.Exe.Equals(exe, StringComparison.OrdinalIgnoreCase)) continue;
+                    Game g = await Task.Run(() => Game.FromRunning(exe, pid)); if (IsDisposed) return;
                     if (g == null) { Proc.Once(pid, "looks like a Unity game, but its data cannot be read: " + exe); continue; } Found(g); break;
                 }
                 try { Fill(); } catch (Exception e) { if (listFault != e.Message) { listFault = e.Message; Program.Fault(e); } }   // trouble with a profile must not keep the game out of VR
                 Recording();
-                if (now == null) { if (DateTime.Now < waitUntil) return; wanted = null; Show(Fg, Lang.T("Ready"), Lang.T("New game: start it once the usual way (Steam, desktop, Store) while this window is open. Only then does it appear below as a profile.") + "\n" + Lang.T("Known game: connect the headset, pick the game below and press “Start in VR”."), null, null); return; }
+                if (now == null)
+                {
+                    if (DateTime.Now < waitUntil) return; wanted = null;
+                    if (prefixGame != null) { Show(Fg, prefixGame.Name, prefixGame.Exe, null, null); return; }
+                    Show(Fg, Lang.T("Ready"), Lang.T("New game: start it once the usual way (Steam, desktop, Store) while this window is open. Only then does it appear below as a profile.") + "\n" + Lang.T("Known game: connect the headset, pick the game below and press “Start in VR”."), null, null); return;
+                }
                 if (now.Pid == Engine.GamePid)
                 {
                     Engine.Hold(now.Pid);
@@ -173,7 +197,7 @@ namespace GUVR.App
                 if (error != null) { Failed(now); return; }
                 if (now.AntiCheat) { Show(Warn, now.Name, Lang.T("The game has anti-cheat protection. Uni2VR stays out so your account does not get banned."), null, null); return; }
                 if (now.StoreApp != "" && Store.Boxed(now.Pid)) { Show(Warn, now.Name, Lang.T("This Store app runs sealed off by Windows (UWP). Uni2VR cannot get in. The Steam or Epic version of the game works."), null, null); return; }
-                if (now.Il2Cpp && !now.X64) { Show(Warn, now.Name, Lang.T("The game is a 32-bit IL2CPP program. Uni2VR does not support that."), null, null); return; }
+                if (!now.Ok) { Show(Warn, now.Name, Lang.T(Game.Unsupported32), null, null); return; }
                 if (askPid == now.Pid) return; /* the question whether it may restart stays until it is answered */
                 if (flatPid == now.Pid) { Show(Fg, now.Name, Lang.T("Running flat, without VR."), Lang.T("Inject Now"), async () => { flatPid = 0; await Attach(true); }); return; }
                 bool asked = wanted == now.Key; if (now.Vr && !asked) { Show(Warn, now.Name, Lang.T("The game seems to have its own VR support, so Uni2VR does not attach on its own."), Lang.T("Inject Anyway"), async () => await Attach(true)); return; }
@@ -226,7 +250,7 @@ namespace GUVR.App
         {
             string file; using (OpenFileDialog d = new OpenFileDialog { Filter = Lang.T("Programs") + " (*.exe)|*.exe", Title = Lang.T("Choose the game to start in VR") }) { if (d.ShowDialog(this) != DialogResult.OK) return; file = d.FileName; }
             Game g = await Task.Run(() => { Game n = Game.Near(file); return n == null ? null : Game.FromRunning(n.Exe) ?? n; }); if (IsDisposed) return; string name = g == null ? Path.GetFileName(file) : g.Name;
-            string bad = g == null ? Lang.T("This is not a Unity game.") : g.AntiCheat ? Lang.T("The game has anti-cheat protection. Uni2VR stays out so your account does not get banned.") : !g.Ok ? Lang.T("The game is a 32-bit IL2CPP program. Uni2VR does not support that.") : null; Engine.Log("exe chosen: " + file + (bad == null ? "" : ": " + bad));
+            string bad = LaunchPlan.Problem(g); Engine.Log("exe chosen: " + file + (bad == null ? "" : ": " + bad));
             if (bad != null) { waitUntil = DateTime.Now.AddSeconds(15); Show(Warn, name, bad, null, null); return; }
             if (profile != null) { if (!Give(profile, g)) return; } else if (!File.Exists(Profiles.Of(g.Key))) { string from = Shops.For(g); if (from != null) Shops.Move(from, g); }
             Remember(g); Select(g.Key); await StartVr();
@@ -274,7 +298,11 @@ namespace GUVR.App
             // A second click while the first start is still on its way would open the game twice: both would draw into the headset, and everything is seen double. Once the game was there and has ended it may start again.
             if (k == askedKey && askedAt > foundAt && (DateTime.Now - askedAt).TotalSeconds < 20) { Engine.Log("start asked twice, the first one is still on its way: " + k); return; } askedKey = k; askedAt = DateTime.Now;
             Ini f = Ini.For(k); string exe = f.Get("GameExe"), app = f.Get("SteamAppId") ?? "", store = f.Get("StoreApp") ?? "", name = f.Get("GameTitle") ?? k;
-            if (exe == null || !File.Exists(exe) && !(store != "" && Store.Is(exe) && Directory.Exists(Path.GetDirectoryName(exe))))
+            if (prefixGame != null && (k != prefixGame.Key || exe != prefixGame.Exe))
+            {
+                askedKey = null; waitUntil = DateTime.Now.AddSeconds(8); Show(Warn, prefixGame.Name, prefixGame.Exe, null, null); return;
+            }
+            if (prefixGame == null && (exe == null || !File.Exists(exe) && !(store != "" && Store.Is(exe) && Directory.Exists(Path.GetDirectoryName(exe)))))
             {
                 Show(Fg, name, Lang.T("Searching for the game on this PC..."), null, null); waitUntil = DateTime.Now.AddSeconds(90); if (searching) return; searching = true; Game g; try { g = await Task.Run(() => Shops.Find(k)); } finally { searching = false; } if (IsDisposed) return;
                 if (g == null) { askedKey = null; waitUntil = DateTime.Now.AddSeconds(60); Show(Warn, name, Lang.T("The game was not found on this PC. Choose its EXE, or start the game once yourself."), Lang.T("Choose EXE"), async () => await StartExe(k)); return; }
@@ -284,16 +312,25 @@ namespace GUVR.App
             // The same game once more, flat or in VR, beside a running one only causes confusion
             if (await Task.Run(() => Proc.Running(exe)) != 0) { Engine.Log("not started, it is already running: " + exe); askedKey = null; waitUntil = DateTime.Now.AddSeconds(8); Show(Warn, name, Lang.T("The game is already running. Quit it first."), null, null); return; }
             wanted = plain ? null : k; flatAsked = plain; waitUntil = DateTime.Now.AddSeconds(90); Show(Fg, name, Lang.T("Starting..."), null, null);
-            // Unity 4, 5 and 2017 need their graphics arguments from the start: through Steam the game would come up without them and have to start a second time (slow, and now and then it did not come back).
-            // So these start directly, with Steam's app id in their environment, as Steam itself does.
-            string epic = app == "" && store == "" ? Epic.LinkOf(exe) : ""; Game first = app == "" && epic == "" || plain ? null : await Task.Run(() => Game.FromExe(exe)); bool direct = first != null && (first.Unity.StartsWith("4.") || first.Unity.StartsWith("5.") || first.Unity.StartsWith("2017.") || app != "" && f.Get("Force11") == "1" && Engine.Newer(first));
-            try { if (app != "" && !direct) { Engine.Log("start through Steam: " + app + (plain ? " (flat)" : "")); Open("steam://rungameid/" + app); } else if (epic != "" && !direct) { Engine.Log("start through Epic: " + exe + (plain ? " (flat)" : "")); waitUntil = DateTime.Now.AddSeconds(150); Open(epic); } else { Game g = first ?? Game.FromExe(exe); if (g != null && app != "") g.AppId = app; if (g != null) g.StoreApp = store; int pid; string bad = g == null ? Lang.T("This is not a Unity game.") : await Task.Run(() => Engine.Launch(g, plain ? "" : Engine.Args(g), out pid, -1, plain)); if (bad != null) { askedKey = null; waitUntil = DateTime.Now.AddSeconds(15); Show(Warn, name, bad, null, null); } } }
+            try
+            {
+                LaunchPlan plan = await Task.Run(() => LaunchPlan.For(exe, app, store, plain, f.Get("Force11") == "1", prefixGame));
+                if (plan.Url != null)
+                {
+                    if (app == "") waitUntil = DateTime.Now.AddSeconds(150);
+                    Engine.Log((app == "" ? "start through Epic: " + exe : "start through Steam: " + app) + (plain ? " (flat)" : ""));
+                    Open(plan.Url); return;
+                }
+                Game g = plan.Player; int pid;
+                string bad = plan.Error ?? await Task.Run(() => Engine.Launch(g, plain ? "" : Engine.Args(g), out pid, -1, plain));
+                if (bad != null) { askedKey = null; waitUntil = DateTime.Now.AddSeconds(15); Show(Warn, name, bad, null, null); }
+            }
             catch (System.ComponentModel.Win32Exception e) { askedKey = null; waitUntil = DateTime.Now.AddSeconds(15); Show(Warn, name, Lang.T("Start failed:") + " " + e.Message, null, null); }
         }
         // A launcher with administrator rights hands them to its games, and Windows then lets only programs with the same rights in.
         void Failed(Game g)
         {
-            if (error != Engine.NoAccess || Engine.Admin) Show(Warn, g.Name, error, Lang.T("Try Again"), async () => await Attach());
+            if (prefixGame != null || error != Engine.NoAccess || Engine.Admin) Show(Warn, g.Name, error, Lang.T("Try Again"), async () => await Attach());
             else Show(Warn, g.Name, Lang.T("The game runs as administrator. Uni2VR needs the same rights to get in."), Lang.T("Start as Administrator"), () =>
             {
                 try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--admin \"" + g.Key + "\"") { UseShellExecute = true, Verb = "runas" }); Engine.Log("starting again as administrator for " + g.Key); Close(); }
@@ -303,7 +340,9 @@ namespace GUVR.App
         // running: the player asked for it in the middle of a running game
         async Task Attach(bool running = false)
         {
-            Game g = now; if (g == null) return; bool mine = !busy; busy = true;
+            Game g = now; if (g == null) return;
+            if (prefixGame != null && !g.Ok) { Show(Warn, g.Name, LaunchPlan.Problem(g), null, null); return; }
+            bool mine = !busy; busy = true;
             try
             {
                 Remember(g); Select(g.Key);
@@ -348,7 +387,7 @@ namespace GUVR.App
         void Export() { string k = Sel; if (k == null) return; using (SaveFileDialog d = new SaveFileDialog { Filter = Lang.T("Uni2VR profile") + " (*.ini)|*.ini", FileName = k + ".ini", Title = Lang.T("Export Profile (keep the file name)") }) if (d.ShowDialog(this) == DialogResult.OK) File.WriteAllLines(d.FileName, Shops.Share(Profiles.Of(k))); }
         void Remove() { string k = Sel; if (k == null || MessageBox.Show(this, Lang.F("Delete the profile {0}? The defaults then apply to the game again.", Ini.For(k).Get("GameTitle") ?? k), "Uni2VR", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return; Profiles.Delete(k); Fill(); }
 
-        void LoadOptions() { if (loading || profile == null) return; profile.Load(); auto.Checked = Ini.Global.Get("AutoAttach") != "0"; vr.Enabled = flat.Enabled = exp.Enabled = del.Enabled = Sel != null; }
+        void LoadOptions() { if (loading || profile == null) return; profile.Load(); auto.Checked = Ini.Global.Get("AutoAttach") != "0"; exp.Enabled = del.Enabled = Sel != null; vr.Enabled = flat.Enabled = Sel != null && (prefixGame == null || Sel == prefixGame.Key); }
         // status lines of the game, written in English: shown in the chosen language
         static string Status(string st) { const string va = "VR active ("; if (st.StartsWith(va) && st.EndsWith(" per eye)")) return Lang.F("VR active ({0} per eye)", st.Substring(va.Length, st.Length - va.Length - 9)); return Lang.T(st); }
         public static bool Again;

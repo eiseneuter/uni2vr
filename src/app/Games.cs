@@ -16,8 +16,9 @@ namespace GUVR.App
         // profile and log name; same rule in the loader. Names like game.exe say nothing, there the folder comes first.
         static readonly string[] vague = { "game", "main", "app", "start", "play", "client", "windows", "win64", "build", "launcher", "player" };
         public string Key { get { string n = Path.GetFileNameWithoutExtension(Exe); return vague.Contains(n.ToLowerInvariant()) ? Path.GetFileName(Path.GetDirectoryName(Exe)) + " " + n : n; } }
-        public bool Ok { get { return !AntiCheat && (!Il2Cpp || X64); } }
-        public string State { get { return AntiCheat ? "anti-cheat, blocked" : Il2Cpp && !X64 ? "32-bit IL2CPP, not supported" : Vr ? "has VR already" : "ready"; } }
+        public const string Unsupported32 = "32-bit IL2CPP requires Unity 2019.4 or 6000.0 with the required engine methods present.";
+        public bool Ok { get { return !AntiCheat && (!Il2Cpp || X64 || Regex.IsMatch(Unity ?? "", @"^(2019\.4|6000\.0)\.\d+[fp]\d+$")); } }
+        public string State { get { return AntiCheat ? "anti-cheat, blocked" : !Ok ? Unsupported32 : Il2Cpp && !X64 ? "32-bit IL2CPP, checked at startup" : Vr ? "has VR already" : "ready"; } }
 
         // Unity version out of the first bytes of the game's data, null when it cannot be read
         static readonly Regex unity = new Regex(@"\d+\.\d+\.\d+[abfp]\d+");

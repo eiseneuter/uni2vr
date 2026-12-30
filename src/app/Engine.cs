@@ -133,6 +133,7 @@ namespace GUVR.App
         public static string Inject(Game g, int pid, int simulate = -1) { lock (gate) { string id = pid + " " + Proc.Started(pid).Ticks; if (attached == id && GamePid == pid) return null; string bad = InjectNow(g, pid, simulate); if (bad == null) { attached = id; for (int i = 0; GamePid != pid && i < 40; i++) System.Threading.Thread.Sleep(50); } return bad; } }
         static string InjectNow(Game g, int pid, int simulate)
         {
+            if (!g.Ok) return g.AntiCheat ? Lang.T("The game has anti-cheat protection. Uni2VR stays out so your account does not get banned.") : Lang.T(Game.Unsupported32);
             if (simulate < 0) simulate = Simulate;
             string oldVersion = Path.Combine(Path.GetDirectoryName(g.Exe), "GUVR", "GUVR.Managed.dll"); if (File.Exists(oldVersion)) return Lang.T("The game folder still holds the old GUVR version (version.dll and folder GUVR). Please remove them.");
             view.Write(4, simulate); view.Write(8, 0); view.WriteArray(12, new byte[256], 0, 256); string d = Path.Combine(bin, g.X64 ? "x64" : "x86");

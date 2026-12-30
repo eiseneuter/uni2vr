@@ -35,6 +35,7 @@ namespace GUVR
         static bool Connect()
         {
 #if IL2CPP
+            if (IntPtr.Size == 4) return false; // No direct x86 icalls.
             const string n = "UnityEngineInternal.Input.NativeInputSystem::"; IntPtr q = Il.il2cpp_resolve_icall(n + "QueueInputEvent"), t = Il.il2cpp_resolve_icall(n + "get_currentTime"), a = Il.il2cpp_resolve_icall(n + "AllocateDeviceId"); if (q == IntPtr.Zero || t == IntPtr.Zero || a == IntPtr.Zero) { Native.guvr_log("new input system: entry points not found"); return false; }
             queue = (Queue)Marshal.GetDelegateForFunctionPointer(q, typeof(Queue)); now = (Now)Marshal.GetDelegateForFunctionPointer(t, typeof(Now)); newId = (NewId)Marshal.GetDelegateForFunctionPointer(a, typeof(NewId));
 #else
