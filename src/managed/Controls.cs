@@ -165,6 +165,12 @@ namespace GUVR
 
         // ---- the real gamepad, keyboard and mouse ----
         // The game gets them as always. But the hands may not work against them: as soon as the player uses them, the controllers let go of the camera, the mouse and all keys, until one of their buttons or sticks is used again.
+        public void RestorePhysicalPad()
+        {
+            if (!blocked) return;
+            Native.guvr_pad_block(0);
+            blocked = false;
+        }
         public bool desk; public readonly float[] pad = new float[7]; public bool padThere; float padChord = -1; bool padChorded, blocked; readonly float[] mouse = new float[2]; int realFrames; float deskUsed, pointAt; Quaternion pointFrom; readonly PadCopy copy = new PadCopy(); bool deskByPad, deskReal; int padSaid; float padSaidAt = -99;
         void RealPad()
         {

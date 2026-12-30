@@ -78,6 +78,7 @@ namespace GUVR
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern float guvr_period();
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_menu_box(float x, float y, float w, float h, float round, uint argb);
         [DllImport(D, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)] public static extern void guvr_menu_text(float x, float y, float w, float h, string s, float size, uint argb, int align, int bold);
+        [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_source_size(int w, int h);
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_eye_size(out int w, out int h);
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_symmetric(int on);
         [DllImport(D, CallingConvention = CallingConvention.Cdecl)] public static extern void guvr_panel(int cells);
@@ -355,6 +356,7 @@ namespace GUVR
         void Frame()
         {
             Hitches(); late = false; ResumeFlat(); SkinBack(); FovBack(); int state = GameVr.Gone() ? Native.guvr_poll() : 0;
+            if (state == 3) ctl.RestorePhysicalPad();
             if (state == 1 && !Setup()) { UiHome(); return; }
             if (state == 0 || state == 3) { UiHome(); if (ready) { ready = false; RestoreCanvases(); Veil.Restore(); Native.guvr_status("Headset disconnected, waiting"); } return; }
             Effects.FrameLimits();
@@ -486,6 +488,7 @@ namespace GUVR
                 eye[i] = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32); eye[i].antiAliasing = msaa; eye[i].hideFlags = HideFlags.HideAndDontSave; eye[i].Create();
                 eyePtr[i] = eye[i].GetNativeTexturePtr();
             }
+            Native.guvr_source_size(eye[0].width, eye[0].height);
             Log("eye textures " + w + "x" + h + (msaa > 1 ? ", MSAA " + msaa + "x" : ""));
         }
         void CheckEyes()

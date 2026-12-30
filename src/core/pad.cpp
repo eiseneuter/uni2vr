@@ -294,3 +294,13 @@ API void guvr_pad(int on, int buttons, float lt, float rt, float lx, float ly, f
     g_frame++; if (!g_keyAsk[19]) for (int i = 0; i < 10; i++) if (g_keyAsk[i]) Want(i); memset(g_keyAsk, 0, sizeof g_keyAsk);
     EnterCriticalSection(&g_cs); g_prev = g_pad; if (memcmp(&p, &g_pad, sizeof p)) g_packet++; bool news = memcmp(&p, &g_rawLast, sizeof p) != 0; g_rawLast = p; g_pad = p; g_on = on != 0; if (!on) g_rumble[0] = g_rumble[1] = 0; LeaveCriticalSection(&g_cs); if (g_rawWnd && news) { if (g_block) ZeroMemory(&p, sizeof p); RawReport(p); }
 }
+
+// Preserve the virtual device's connection while tracking is interrupted.
+void NeutralizePad() {
+    guvr_walk(0, 0, 0, 0, 1);
+    guvr_pad(g_on, 0, 0, 0, 0, 0, 0, 0);
+    // No next managed update is guaranteed to advance the release edge.
+    EnterCriticalSection(&g_cs);
+    g_prev = g_pad;
+    LeaveCriticalSection(&g_cs);
+}

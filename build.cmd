@@ -13,6 +13,9 @@ set NET=C:\Windows\Microsoft.NET\Framework64\v4.0.30319
 rem UNI2VR_DEV=1: the developer build with switches for single fixes (see src\managed\Fixes.cs)  ->  build\Uni2VR.Dev.exe
 set EXE=Uni2VR.exe
 if "%UNI2VR_DEV%"=="1" set EXE=Uni2VR.Dev.exe
+if "%UNI2VR_PACKAGE_OPENVR%"=="1" (
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%third_party\openvr\restore.ps1" || exit /b 1
+)
 call :native x64 || exit /b 1
 call :native x86 || exit /b 1
 set OUT=%ROOT%build
@@ -24,6 +27,10 @@ rem Unity's native functions under their own names, for games that stripped Unit
 %CSC% /noconfig /nostdlib+ /unsafe /define:IL2CPP /target:library /platform:x64 /r:"%NET%\mscorlib.dll" /r:"%NET%\System.dll" /r:"%NET%\System.Core.dll" /out:"%OUT%\GUVR.Il2Cpp.dll" "%ROOT%src\managed\*.cs" "%ROOT%src\shared\*.cs" "%ROOT%src\il2cpp\*.cs" || exit /b 1
 set RES=/resource:"%OUT%\GUVR.Rescue.dll",bin/GUVR.Rescue.dll /resource:"%OUT%\GUVR.Il2Cpp.dll",bin/GUVR.Il2Cpp.dll /resource:"%OUT%\GUVR.Managed.dll",bin/GUVR.Managed.dll /resource:"%OUT%\GUVR.Managed4.dll",bin/GUVR.Managed4.dll /resource:"%OUT%\GUVR.Managed43.dll",bin/GUVR.Managed43.dll
 for %%A in (x64 x86) do for %%F in (guvr_loader.dll guvr_core.dll openxr_loader.dll) do call set RES=%%RES%% /resource:"%OUT%\%%A\%%F",bin/%%A/%%F
+if "%UNI2VR_PACKAGE_OPENVR%"=="1" (
+    for %%A in (x64 x86) do call set RES=%%RES%% /resource:"%OUT%\%%A\uni2vr_openvr.dll",bin/%%A/uni2vr_openvr.dll
+)
+set RES=%RES% /resource:"%ROOT%third_party\openvr\LICENSE",licenses/Valve-OpenVR.txt
 set RES=%RES% /resource:"%OUT%\x86\Uni2VR.Attach32.exe",bin/x86/Uni2VR.Attach32.exe
 set RES=%RES% /resource:"%ROOT%LICENSE",licenses/Uni2VR.txt /resource:"%ROOT%third_party\LICENSES.txt",licenses/Third-party.txt
 for %%F in ("%ROOT%rules\*.ini") do call set RES=%%RES%% /resource:"%%F",rules/%%~nxF
