@@ -204,6 +204,13 @@ namespace GUVR
             cursorOn = mode == Mode.Menu && Mouse.Visible && !Mouse.Locked && Native.guvr_mouse_at(mouse) != 0; if (cursorOn) cursor = new Vector2(mouse[0], mouse[1]);
         }
 
+        internal bool TrackedGrip(int hand, out Vector3 position)
+        {
+            int offset = hand * 24;
+            position = Pos(v, offset + 8);
+            return v[offset] > 1.5f;
+        }
+
         public void Update(bool haveWorld, Vector3 camPos, Quaternion camRot, float headYaw, float dt)
         {
             Native.guvr_input(v); RealPad(); if (!menu.open) WhoPlays(); bool seen = R(0) > .5f; if (seen) { handSeen = Time.unscaledTime; aimPos = Pos(v, 25); aimRot = Rot(v, 28); } handValid = seen || Time.unscaledTime - handSeen < 1; /* a hand out of sight for a moment is still there */

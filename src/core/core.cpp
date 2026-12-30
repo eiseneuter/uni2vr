@@ -218,18 +218,23 @@ static void InitInput() {
 }
 // per hand 24 floats: valid, aim pos3 quat4, grip pos3 quat4, trigger, squeeze, stick xy, click, b1, b2, menu, touch (1 = thumb rest, +2 = thumb on a button)
 static void ReadInput(XrTime time) {
+    // Consume pulses once, even on focus loss or a failed action sync.
+    const int pulse[2] = {g_pulse[0].exchange(0), g_pulse[1].exchange(0)};
     memset(g_in, 0, sizeof g_in); if (!g_set || g_sesState != XR_SESSION_STATE_FOCUSED) return;
     XrActiveActionSet as{g_set, XR_NULL_PATH}; XrActionsSyncInfo si{XR_TYPE_ACTIONS_SYNC_INFO}; si.countActiveActionSets = 1; si.activeActionSets = &as; if (xrSyncActions(g_ses, &si) != XR_SUCCESS) return;
     for (int i = 0; i < 2; i++) {
         float* o = g_in + i * 24; XrActionStateGetInfo gi{XR_TYPE_ACTION_STATE_GET_INFO}; gi.subactionPath = g_hand[i];
+        bool gripTracked = false;
         auto loc = [&](XrSpace s, float* p) { XrSpaceLocation l{XR_TYPE_SPACE_LOCATION}; if (XR_FAILED(xrLocateSpace(s, g_space, time, &l)) || !(l.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT) || !(l.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT)) return false;
+            if (s == s_grip[i]) gripTracked = (l.locationFlags & XR_SPACE_LOCATION_POSITION_TRACKED_BIT) != 0;
             auto& q = l.pose; float v[7] = {q.position.x, q.position.y, q.position.z, q.orientation.x, q.orientation.y, q.orientation.z, q.orientation.w}; memcpy(p, v, sizeof v); return true; };
         auto fl = [&](XrAction a) { XrActionStateFloat s{XR_TYPE_ACTION_STATE_FLOAT}; gi.action = a; return XR_SUCCEEDED(xrGetActionStateFloat(g_ses, &gi, &s)) && s.isActive ? s.currentState : 0.f; };
         auto bo = [&](XrAction a) { XrActionStateBoolean s{XR_TYPE_ACTION_STATE_BOOLEAN}; gi.action = a; return XR_SUCCEEDED(xrGetActionStateBoolean(g_ses, &gi, &s)) && s.isActive && s.currentState ? 1.f : 0.f; };
-        o[0] = loc(s_aim[i], o + 1) && loc(s_grip[i], o + 8) ? 1.f : 0.f; o[15] = fl(a_trig); o[16] = fl(a_sq);
+        // 1 is a valid pose (which can be inferred), 2 is a tracked grip position.
+        o[0] = loc(s_aim[i], o + 1) && loc(s_grip[i], o + 8) ? (gripTracked ? 2.f : 1.f) : 0.f; o[15] = fl(a_trig); o[16] = fl(a_sq);
         XrActionStateVector2f v{XR_TYPE_ACTION_STATE_VECTOR2F}; gi.action = a_stick; if (XR_SUCCEEDED(xrGetActionStateVector2f(g_ses, &gi, &v)) && v.isActive) { o[17] = v.currentState.x; o[18] = v.currentState.y; }
         o[19] = bo(a_click); o[20] = bo(a_b1); o[21] = bo(a_b2); o[22] = bo(a_menu); o[23] = bo(a_rest) + 2 * bo(a_touch);
-        { BYTE m = max(g_rumble[i], (BYTE)g_pulse[i].exchange(0)); static bool on[2]; XrHapticActionInfo hi{XR_TYPE_HAPTIC_ACTION_INFO}; hi.action = a_hap; hi.subactionPath = g_hand[i];
+        { BYTE m = o[0] > 1.5f ? max(g_rumble[i], (BYTE)pulse[i]) : g_rumble[i]; static bool on[2]; XrHapticActionInfo hi{XR_TYPE_HAPTIC_ACTION_INFO}; hi.action = a_hap; hi.subactionPath = g_hand[i];
             if (m > 8) { XrHapticVibration hv{XR_TYPE_HAPTIC_VIBRATION}; hv.duration = 60000000; hv.amplitude = m / 255.f; hv.frequency = XR_FREQUENCY_UNSPECIFIED; xrApplyHapticFeedback(g_ses, &hi, (XrHapticBaseHeader*)&hv); on[i] = true; } else if (on[i]) { xrStopHapticFeedback(g_ses, &hi); on[i] = false; } }
     }
 }
@@ -247,7 +252,13 @@ static void SimHand() {
     double t = NowMs() / 1000; float a = (float)fmod(t, 2), yaw = g_simAim[0], pitch = g_simAim[1]; auto ease = [](float x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * x * (10 - 15 * x + 6 * x * x); };
     yaw += g_simFlick * (ease(a / .25f) - ease((a - 1) / .25f)) + g_simSweep * (float)sin(t * 3.14159); float y = -yaw * .0087266f, p = pitch * .0087266f, q[4] = {cosf(y) * sinf(p), sinf(y) * cosf(p), -sinf(y) * sinf(p), cosf(y) * cosf(p)}; memcpy(g_in + 28, q, 16); memcpy(g_in + 35, q, 16);
 }
-static volatile bool g_lefty; API void guvr_pulse(int hand, float amp) { g_pulse[(hand & 1) ^ (g_lefty ? 1 : 0)] = (int)(amp * 255); }
+static volatile bool g_lefty;
+API void guvr_pulse(int hand, float amp) {
+    auto& pulse = g_pulse[(hand & 1) ^ (g_lefty ? 1 : 0)];
+    int want = (int)(amp * 255), pending = pulse.load();
+    // Keep stronger feedback if multiple events occur before the next XR poll.
+    while (pending < want && !pulse.compare_exchange_weak(pending, want)) {}
+}
 // left main hand: the two controllers trade places completely, the Menu button stays where it is (the right controller has none)
 API void guvr_lefty(int on) { g_lefty = on != 0; }
 API void guvr_input(float* o) { if (!g_lefty) { memcpy(o, g_in, sizeof g_in); return; } memcpy(o, g_in + 24, 24 * sizeof(float)); memcpy(o + 24, g_in, 24 * sizeof(float)); o[22] = g_in[22]; o[46] = g_in[46]; }
