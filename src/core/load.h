@@ -39,6 +39,7 @@ static DWORD WINAPI LoadWatch(void*) {
 // percent, -1: not known (yet)
 API void guvr_load(float* o) {
     static ID3D11Device* of; if (g_dev && of != g_dev.Get()) { of = g_dev.Get(); ComPtr<IDXGIDevice> d; ComPtr<IDXGIAdapter> a; DXGI_ADAPTER_DESC s; if (SUCCEEDED(g_dev.As(&d)) && SUCCEEDED(d->GetAdapter(&a)) && SUCCEEDED(a->GetDesc(&s))) { ULONGLONG k; memcpy(&k, &s.AdapterLuid, sizeof k); g_loadCard = k; } }
+    if (g_dx12 && g_binding12.device) { auto id = g_binding12.device->GetAdapterLuid(); ULONGLONG k; memcpy(&k, &id, sizeof k); g_loadCard = k; }
     g_loadMain = GetCurrentThreadId(); g_loadRender = g_rendId; g_loadAsked = GetTickCount64(); if (!g_loadRuns.exchange(true)) { if (HANDLE t = CreateThread(0, 0, LoadWatch, 0, 0, 0)) CloseHandle(t); else g_loadRuns = false; }
     o[0] = g_cpuLoad; o[1] = g_gpuLoad;
 }

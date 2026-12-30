@@ -16,7 +16,7 @@
 
 ## Features
 
-- **Flat Unity games**: Mono games from Unity 4.3 on and 64-bit IL2CPP games, Direct3D 11 and Direct3D 9. Direct3D 12 games are switched to Direct3D 11. Not every game works; rate how a game runs and note its problems under Diagnosis.
+- **Flat Unity games**: Mono games from Unity 4.3 on and 64-bit IL2CPP games, Direct3D 11 and Direct3D 9. Newer games use Direct3D 11 by default. An experimental Direct3D 12 mode supports stereo rendering, the in-headset menu and post effects. Not every game works; rate how a game runs and note its problems under Diagnosis.
 - **Stereo rendering through OpenXR**, with dynamic resolution, SMAA / SMAA Temporal and sharpening. For more FPS: foveated rendering (NVIDIA GTX 16 and RTX), occlusion culling, reduced shadows, skipping the unseen edge. The FPS display shows whether CPU or GPU is the limit.
 - **First person view** for third-person games, world scale (measured automatically), lock horizon, head bobbing off, automatic re-centering while you play.
 - **Motion controls**: aim with the hand or the head, the weapon follows the main hand, a crosshair where the shot lands, walk in head direction, snap or smooth turning.
@@ -42,6 +42,16 @@ In-game menu:
 Settings, profiles and logs live in `%LOCALAPPDATA%\Uni2VR`. The `bin` folder there is only the unpacked runtime and is recreated on every start.
 
 Uni2VR stays out of games with anti-cheat protection and of games with their own VR support.
+
+Linux and SteamOS users can try the separate [experimental Steam / Proton launcher](linux/README.md). Use the matching Windows build with `--same-prefix` support. It preselects the game's EXE and starts it directly in the game's prefix. Only offline launcher tests have run. Headset output and Steam Frame compatibility are unverified.
+
+## Direct3D 12 preview
+
+1. Close the game. Select its profile in Uni2VR and enable **Direct3D 12 (experimental)** in the **View** section of **Display / View**. You can also set `Dx12=1` in the game profile.
+2. Connect the headset and press **Start in VR**. The launcher requests `-force-d3d12` for Unity 2018 and newer on direct launches. For games launched through another storefront, use the same argument in that storefront if needed.
+3. Check the game log in `%LOCALAPPDATA%\Uni2VR\logs` for `D3D12 using a dedicated direct queue` and `first stereo frame submitted`. A game that selects Direct3D 11 still uses the existing Direct3D 11 provider.
+
+The player needs Unity's external texture, GPU copy and graphics fence APIs. The headset and game must use the same GPU. OpenXR needs D3D12 support and an RGBA8 or BGRA8 sRGB swapchain. Native OpenVR is also available with the optional SteamVR package. Try **Show FPS**, the settings menu or **Stereo Portal**. Waiting for Unity's GPU work can add latency. Turn the option off and restart the game to restore the default. [Validation and technical details](tests/d3d12/README.md).
 
 ## Build
 

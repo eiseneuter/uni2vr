@@ -95,7 +95,19 @@ static ID3D11Texture2D* MenuPicture() {
     if (!m_have) return nullptr; ComPtr<ID3D11Device> d; if (m_tex) m_tex->GetDevice(&d); if (!m_tex || d != g_dev) { m_tex.Reset(); CD3D11_TEXTURE2D_DESC td(DXGI_FORMAT_R8G8B8A8_UNORM, MenuW, MenuH, 1, 1, D3D11_BIND_SHADER_RESOURCE); if (FAILED(g_dev->CreateTexture2D(&td, 0, &m_tex))) return nullptr; m_fresh = true; }
     if (m_fresh.exchange(false)) { EnterCriticalSection(&m_cs); if (!m_pix.empty()) g_ctx->UpdateSubresource(m_tex.Get(), 0, nullptr, m_pix.data(), MenuW * 4, 0); LeaveCriticalSection(&m_cs); } return m_tex.Get();
 }
+static bool MenuPointer(float (&dot)[4], int w, int h, int ox, int oy, bool up) {
+    int d = m_dot;
+    if (d < 0) return false;
+    dot[0] = ox + (d & 0xFFFF) * (w / 1200.f);
+    float y = (d >> 16) * (h / 900.f);
+    dot[1] = oy + (up ? h - y : y);
+    float radius = m_dotR;
+    for (int ring = 0; ring < 2; ++ring)
+        dot[2 + ring] = max(3.f, min(90.f, (ring ? .9f : 1.3f) * radius * (h / 900.f)));
+    return true;
+}
 static void MenuDot(ID3D11RenderTargetView* v, int w, int h, int ox, int oy, bool up) {   // up: the picture lies there bottom up
-    int d = m_dot; if (d < 0) return; float x = ox + (d & 0xFFFF) * (w / 1200.f), y = (d >> 16) * (h / 900.f); y = oy + (up ? h - y : y);
-    for (int ring = 0; ring < 2; ring++) { float r = max(3.f, min(90.f, (ring ? .9f : 1.3f) * m_dotR * (h / 900.f))); const float c[2][4] = {{0, 0, 0, 1}, {.25f, .7f, 1, 1}}; D3D11_RECT l[128]; int n = 0; for (float t = -r; t < r && n < 128; t += 1.5f) { float s = sqrtf(max(0.f, r * r - t * t)); l[n++] = {(LONG)(x - s), (LONG)(y + t), (LONG)(x + s), (LONG)(y + t + 1.5f)}; } g_ctx1->ClearView(v, c[ring], l, n); }
+    float dot[4]; if (!MenuPointer(dot, w, h, ox, oy, up)) return;
+    float x = dot[0], y = dot[1];
+    for (int ring = 0; ring < 2; ring++) { float r = dot[2 + ring]; const float c[2][4] = {{0, 0, 0, 1}, {.25f, .7f, 1, 1}}; D3D11_RECT l[128]; int n = 0; for (float t = -r; t < r && n < 128; t += 1.5f) { float s = sqrtf(max(0.f, r * r - t * t)); l[n++] = {(LONG)(x - s), (LONG)(y + t), (LONG)(x + s), (LONG)(y + t + 1.5f)}; } g_ctx1->ClearView(v, c[ring], l, n); }
 }
