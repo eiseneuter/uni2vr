@@ -1,30 +1,48 @@
 // Games built for Direct3D 9 only. The headset wants Direct3D 11, so GUVR brings a device of its own, and the finished pictures go over in textures both can see. Included by core.cpp.
-#include <d3d9.h>
+#include "copy9.h"
 static ComPtr<IDirect3DDevice9> g_dev9; static ComPtr<IDirect3DDevice9Ex> g_dev9ex;
 struct Over9 { int w = 0, h = 0; ComPtr<IDirect3DTexture9> to; ComPtr<IDirect3DSurface9> surf, mem; ComPtr<ID3D11Texture2D> t; }; static Over9 g_over[5]; static ComPtr<IDirect3DQuery9> g_q9;
 
-static bool Make9(Over9& o, int w, int h) {
+static HRESULT Make9(Over9& o, int w, int h) {
     o = Over9(); o.w = w; o.h = h; HRESULT r;
     if (g_dev9ex) {
         HANDLE share = nullptr; if (FAILED(r = g_dev9->CreateTexture(w, h, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &o.to, &share)) || FAILED(r = o.to->GetSurfaceLevel(0, &o.surf)) || FAILED(r = g_dev->OpenSharedResource(share, IID_PPV_ARGS(&o.t)))) { Log("shared picture %dx%d: 0x%08lx", w, h, r); g_dev9ex.Reset(); }
-        else return true;
+        else return S_OK;
     }
     // plain Direct3D 9 cannot share: the long way round through main memory
     static bool told = false; if (!told) { told = true; Log("pictures go through main memory, that costs speed"); } o = Over9(); o.w = w; o.h = h;
-    if (FAILED(r = g_dev9->CreateOffscreenPlainSurface(w, h, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &o.mem, nullptr))) { Log("picture in main memory: 0x%08lx", r); return false; }
-    CD3D11_TEXTURE2D_DESC d(DXGI_FORMAT_B8G8R8A8_UNORM, w, h, 1, 1, D3D11_BIND_SHADER_RESOURCE); return SUCCEEDED(g_dev->CreateTexture2D(&d, nullptr, &o.t));
+    if (FAILED(r = g_dev9->CreateOffscreenPlainSurface(w, h, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &o.mem, nullptr))) { Log("picture in main memory: 0x%08lx", r); return r; }
+    CD3D11_TEXTURE2D_DESC d(DXGI_FORMAT_B8G8R8A8_UNORM, w, h, 1, 1, D3D11_BIND_SHADER_RESOURCE); return g_dev->CreateTexture2D(&d, nullptr, &o.t);
 }
 // All pictures of a frame, on the thread that draws for the game
-static void Cross9(IDirect3DTexture9* const* in, ComPtr<ID3D11Texture2D>* out) {
+static void Cross9(vr::Status& status, IDirect3DTexture9* const* in, ComPtr<ID3D11Texture2D>* out) {
     static int frames; static double all, wait; LARGE_INTEGER t0, t1, hz; QueryPerformanceCounter(&t0); struct Clock { LARGE_INTEGER& t0; LARGE_INTEGER t1, hz; ~Clock() { QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&hz); all += (t1.QuadPart - t0.QuadPart) * 1000. / hz.QuadPart; if (++frames == 500 || frames == 5000) { Log("pictures over to Direct3D 11: %.1f ms, of that %.1f ms waiting and fetching", all / (frames == 500 ? 500 : 4500), wait / (frames == 500 ? 500 : 4500)); all = wait = 0; } } } clock{t0};
-    bool any = false; static bool told = false; for (int i = 0; i < 5; i++) {
-        if (!in[i]) continue; D3DSURFACE_DESC d; ComPtr<IDirect3DSurface9> s; if (FAILED(in[i]->GetLevelDesc(0, &d)) || FAILED(in[i]->GetSurfaceLevel(0, &s))) continue; Over9& o = g_over[i]; if (o.w != (int)d.Width || o.h != (int)d.Height || !o.t) if (!Make9(o, d.Width, d.Height)) continue; HRESULT r;
-        if (o.surf) { r = g_dev9->StretchRect(s.Get(), nullptr, o.surf.Get(), nullptr, D3DTEXF_NONE); any = true; }
-        else { D3DLOCKED_RECT l; if (SUCCEEDED(r = g_dev9->GetRenderTargetData(s.Get(), o.mem.Get())) && SUCCEEDED(r = o.mem->LockRect(&l, nullptr, D3DLOCK_READONLY))) { QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&hz); wait += (t1.QuadPart - t0.QuadPart) * 1000. / hz.QuadPart; g_ctx->UpdateSubresource(o.t.Get(), 0, nullptr, l.pBits, l.Pitch, 0); o.mem->UnlockRect(); } }
-        if (FAILED(r) && !told) { told = true; Log("picture over to Direct3D 11: 0x%08lx, format %d", r, d.Format); } out[i] = o.t;
+    Copies9 copies;
+    for (int i = 0; i < 5; i++) {
+        if (!in[i]) continue;
+        D3DSURFACE_DESC d; ComPtr<IDirect3DSurface9> s; HRESULT r;
+        if (FAILED(r = in[i]->GetLevelDesc(0, &d)) || FAILED(r = in[i]->GetSurfaceLevel(0, &s))) {
+            status.Issue("D3D9 source", r, i); continue;
+        }
+        Over9& o = g_over[i];
+        if ((o.w != (int)d.Width || o.h != (int)d.Height || !o.t) && FAILED(r = Make9(o, d.Width, d.Height))) {
+            status.Issue("D3D9 allocation", r, i); continue;
+        }
+        if (o.surf) {
+            r = g_dev9->StretchRect(s.Get(), nullptr, o.surf.Get(), nullptr, D3DTEXF_NONE);
+        } else {
+            D3DLOCKED_RECT l;
+            if ((r = g_dev9->GetRenderTargetData(s.Get(), o.mem.Get())) == S_OK && (r = o.mem->LockRect(&l, nullptr, D3DLOCK_READONLY)) == S_OK) {
+                QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&hz); wait += (t1.QuadPart - t0.QuadPart) * 1000. / hz.QuadPart;
+                g_ctx->UpdateSubresource(o.t.Get(), 0, nullptr, l.pBits, l.Pitch, 0);
+                r = o.mem->UnlockRect();
+            }
+        }
+        copies.Record(status, i, o.surf != nullptr, r);
+        static bool told = false;
+        if (FAILED(r) && !told) { told = true; Log("picture over to Direct3D 11: 0x%08lx, format %d", r, d.Format); }
     }
-    if (!any) return; if (!g_q9) g_dev9->CreateQuery(D3DQUERYTYPE_EVENT, &g_q9); if (!g_q9) return;   // the other device must not read before this one is done
-    g_q9->Issue(D3DISSUE_END); BOOL done = FALSE; ULONGLONG t = GetTickCount64(); while (g_q9->GetData(&done, sizeof done, D3DGETDATA_FLUSH) == S_FALSE && GetTickCount64() - t < 100) YieldProcessor();
+    copies.Publish(g_over, out, [&]{ return Wait9(status, g_dev9.Get(), g_q9, GetTickCount64); });
 }
 // tex: a texture of the game. True when it belongs to Direct3D 9 and a Direct3D 11 device stands ready next to it.
 static bool Start9(void* tex, const LUID* gpu) {
