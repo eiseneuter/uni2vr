@@ -136,7 +136,7 @@ namespace GUVR
         bool grabbed, gripWas, byTrigger; Vector3 hold; bool Grab(float[] v, float dt)
         {
             bool grip = v[40] > .6f || v[16] > .6f, g = byTrigger ? Pressed(v) : grip; if (g && !gripWas && pointing && !byTrigger) Take(); gripWas = grip; if (!grabbed) return false;
-            if (!g || !ctl.handValid)
+            if (!g || !ctl.CanPoint)
             {
                 grabbed = byTrigger = false; Vector3 at = Quaternion.Inverse(Quaternion.Euler(0, rig.HeadYaw(), 0)) * (pos - rig.Head()); CultureInfo c = CultureInfo.InvariantCulture; Cfg.Set("MenuAt", at.x.ToString("F2", c) + "," + at.y.ToString("F2", c) + "," + at.z.ToString("F2", c)); return false;
             }
@@ -199,7 +199,7 @@ namespace GUVR
         {
             float[] p = ctl.pad; if (!ctl.padThere) { byPad = false; return false; } int b = (int)p[0]; float now = Time.unscaledTime; int edge = padWas < 0 ? 0 : b & ~padWas; padWas = b; const int dirs = 15;
             if (!byPad) { if ((b & (dirs | 0x1000)) == 0 || edge == 0) return false; ByPad(); padWas = b; Stops(); if (hot != null) { stopItem = hot; stopPart = 0; foreach (Stop q in stops) if (q.i == hot) stopArea = q.area; } if ((edge & 0x1000) == 0) return true; }
-            else if (Pressed(v) || (mouseRules && desk && deskV[2] > 0) || (ctl.handValid && pointing && (px - padFrom).magnitude > 260)) { byPad = false; return false; }
+            else if (Pressed(v) || (mouseRules && desk && deskV[2] > 0) || (ctl.CanPoint && pointing && (px - padFrom).magnitude > 260)) { byPad = false; return false; }
             int go = edge & dirs; if (go != 0) padNext = now + .4f; else if ((b & dirs) != 0 && now > padNext) { go = b & dirs; padNext = now + .11f; }
             if (list != null)
             {
@@ -228,12 +228,19 @@ namespace GUVR
                 if (used) { mouseRules = true; deskMoved = Time.unscaledTime; } else if (mouseRules && Time.unscaledTime - deskMoved > .5f && (Pressed(v) || Mathf.Abs(v[42]) > .3f)) mouseRules = false;
                 if (mouseRules) { Array.Clear(deskV, 0, deskV.Length); deskV[39] = press ? 1 : 0; pointing = on > 0; px = at; Layout(); if (wheel != 0 && list == null) cur.scroll = Mathf.Clamp(cur.scroll - wheel * 110, 0, Room); Use(deskV, Mathf.Min(dt, .05f)); if (open) { Layout(); Draw(); } return; }
             }
-            Vector2 uv = Vector2.zero; pointing = ctl.handValid && Rig.PointAt(pos, rot, width, height, ctl.aimPos, ctl.aimRot, out uv);
+            Vector2 uv = Vector2.zero; pointing = ctl.CanPoint && Rig.PointAt(pos, rot, width, height, ctl.aimPos, ctl.aimRot, out uv);
             if (pointing) { Vector2 n = new Vector2(uv.x * W, uv.y * H); px = (n - px).magnitude > 40 ? n : Vector2.Lerp(px, n, .4f); }
             if (Grab(v, dt)) { held = Pressed(v); Draw(); return; } Layout(); Use(v, Mathf.Min(dt, .05f)); if (open) { Layout(); Draw(); }
         }
         // pressed on the name of a row: moved up or down it pushes the list like a touch screen, let go in place it works like a press on the value
         Item press; float pressY, pressScroll; bool pushing;
+        public void CancelHandPress()
+        {
+            grabbed = byTrigger = false;
+            if (byPad || (desk && mouseRules)) return;
+            held = dragBar = pushing = false;
+            press = drag = nudge = null;
+        }
         void Use(float[] v, float dt)
         {
             bool before = held, down = Pressed(v), click = down && !before, up = !down && before; held = down; if (!down) { drag = null; dragBar = false; nudge = null; } else if (nudge != null && Time.unscaledTime > nudgeAt) { Nudged(nudge, nudgeDir); nudgeAt = Time.unscaledTime + .08f; } bool back = Edge(1, v[45] > .5f); hot = null;
