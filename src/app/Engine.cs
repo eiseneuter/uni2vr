@@ -63,7 +63,7 @@ namespace GUVR.App
         public static string Status { get { byte[] b = new byte[256]; view.ReadArray(12, b, 0, 256); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? 256 : n); } }
 
         // Every game keeps the graphics interface it was made for: many Unity 4 games start with Direct3D 11 as well, but their own shaders then draw fog, water or colours wrong (The Wild Eternal, even without VR).
-        // From 2018 on there is no Direct3D 9 any more, and games that would use Direct3D 12 get 11. Dx9=0 in the profile forces 11 for an old game.
+        // From 2018 on there is no Direct3D 9 any more, and Direct3D 11 stays the default unless Dx12=1. Dx9=0 in the profile forces 11 for an old game.
         // Unity 4 draws in a thread of its own, which is worth half as many pictures again. Only with Direct3D 11 that thread waits for the window and the window for that thread when a game switches to fullscreen: frozen for good (The Guest, when loading).
         // Windows has no Direct3D 9 at all while no monitor hangs on the graphics card (switched off, remote picture only): old games end with "Failed to initialize player", but most of them can do 11 as well.
         [DllImport("d3d9.dll")] static extern IntPtr Direct3DCreate9(uint version); delegate int Caps9(IntPtr self, uint adapter, int type, IntPtr caps); delegate uint Release9(IntPtr self); static bool has9 = true; static DateTime asked9;
@@ -73,18 +73,19 @@ namespace GUVR.App
             try { o = Direct3DCreate9(32); if (o == IntPtr.Zero) return has9; m = Marshal.AllocHGlobal(1024); IntPtr t = Marshal.ReadIntPtr(o); has9 = ((Caps9)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(t, 14 * IntPtr.Size), typeof(Caps9)))(o, 0, 1, m) >= 0; ((Release9)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(t, 2 * IntPtr.Size), typeof(Release9)))(o); }
             catch (Exception e) when (e is DllNotFoundException || e is EntryPointNotFoundException) { } finally { if (m != IntPtr.Zero) Marshal.FreeHGlobal(m); } return has9;
         }
-        public static string Args(Game g) { int major; if (!int.TryParse(g.Unity.Split('.')[0], out major)) return ""; return major >= 2018 ? "-force-d3d11" : major < 2018 && ((Ini.For(g.Key).Get("Dx9") ?? Ini.Global.Get("Dx9")) == "0" || !Has9()) ? major < 5 ? "-force-d3d11 -force-gfx-direct" : "-force-d3d11" : ""; }
+        public static bool Use12(Game g) { return Newer(g) && (Ini.For(g.Key).Get("Dx12") ?? Ini.Global.Get("Dx12")) == "1"; }
+        public static string Args(Game g) { int major; if (!int.TryParse(g.Unity.Split('.')[0], out major)) return ""; return major >= 2018 ? (Use12(g) ? "-force-d3d12" : "-force-d3d11") : major < 2018 && ((Ini.For(g.Key).Get("Dx9") ?? Ini.Global.Get("Dx9")) == "0" || !Has9()) ? major < 5 ? "-force-d3d11 -force-gfx-direct" : "-force-d3d11" : ""; }
         // Unity 4 draws with Direct3D 9, that is known without trying. Unity 5 games say so when they do.
         public static bool Fits(Game g) { if (g.Unity.StartsWith("4.") && Args(g) == "" && !Early.Contains(g.Pid)) return false; string line = Proc.CommandLine(g.Pid); return Args(g).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).All(line.Contains); }
         // Newer games draw with Direct3D 12 if they like, which only shows once they run. Force11=1 is noted in the profile as soon as such a game has worked with 11, then it gets 11 from the first start on.
         public static bool Newer(Game g) { int major; return int.TryParse(g.Unity.Split('.')[0], out major) && major >= 2018; }
         // It crashed soon after its start, before the picture was in VR, and nobody had asked for Direct3D 11: that may help. Ended by the player or the task manager is no crash.
         public static bool Crashed(int code) { uint c = unchecked((uint)code); return c >= 0xC0000000 && c < 0xCF000000 && c != 0xC000013A; }
-        public static bool Try11(Game g, string line, int code, double seconds, string status) { return Newer(g) && Crashed(code) && seconds < 90 && !line.Contains("-force-d3d11") && !status.StartsWith("Active") && !status.StartsWith("VR active"); }
+        public static bool Try11(Game g, string line, int code, double seconds, string status) { return Newer(g) && !Use12(g) && Crashed(code) && seconds < 90 && !line.Contains("-force-d3d11") && !status.StartsWith("Active") && !status.StartsWith("VR active"); }
         // Ends the game and starts it again with other graphics arguments. Returns an error text or null.
         public static string Restart(Game g, string add, string line = null)
         {
-            string old = (line ?? Proc.CommandLine(g.Pid)).Trim(); int q = old.StartsWith("\"") ? old.IndexOf('"', 1) + 1 : old.IndexOf(' '); string args = q > 0 && q < old.Length ? old.Substring(q).Trim() : ""; args = args.Replace("-force-d3d11", "").Replace("-force-gfx-direct", "");
+            string old = (line ?? Proc.CommandLine(g.Pid)).Trim(); int q = old.StartsWith("\"") ? old.IndexOf('"', 1) + 1 : old.IndexOf(' '); string args = q > 0 && q < old.Length ? old.Substring(q).Trim() : ""; args = args.Replace("-force-d3d12", "").Replace("-force-d3d11", "").Replace("-force-gfx-direct", "");
             try { using (Process p = Process.GetProcessById(g.Pid)) { p.Kill(); if (!p.WaitForExit(10000)) return Lang.T("The game cannot be ended."); } } catch (Exception e) when (e is ArgumentException || e is InvalidOperationException) { } catch (System.ComponentModel.Win32Exception e) { return Lang.T("The game cannot be ended:") + " " + e.Message; }
             int pid; return Launch(g, (args + " " + add).Trim(), out pid);
         }
@@ -133,6 +134,7 @@ namespace GUVR.App
         public static string Inject(Game g, int pid, int simulate = -1) { lock (gate) { string id = pid + " " + Proc.Started(pid).Ticks; if (attached == id && GamePid == pid) return null; string bad = InjectNow(g, pid, simulate); if (bad == null) { attached = id; for (int i = 0; GamePid != pid && i < 40; i++) System.Threading.Thread.Sleep(50); } return bad; } }
         static string InjectNow(Game g, int pid, int simulate)
         {
+            if (!g.Ok) return g.AntiCheat ? Lang.T("The game has anti-cheat protection. Uni2VR stays out so your account does not get banned.") : Lang.T(Game.Unsupported32);
             if (simulate < 0) simulate = Simulate;
             string oldVersion = Path.Combine(Path.GetDirectoryName(g.Exe), "GUVR", "GUVR.Managed.dll"); if (File.Exists(oldVersion)) return Lang.T("The game folder still holds the old GUVR version (version.dll and folder GUVR). Please remove them.");
             view.Write(4, simulate); view.Write(8, 0); view.WriteArray(12, new byte[256], 0, 256); string d = Path.Combine(bin, g.X64 ? "x64" : "x86");

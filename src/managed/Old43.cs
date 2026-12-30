@@ -15,6 +15,7 @@ namespace GUVR
     static class Time
     {
         static int frame = -1; static float at, last; static void Tick() { int f = UnityEngine.Time.frameCount; if (f == frame) return; frame = f; last = at; at = UnityEngine.Time.realtimeSinceStartup; if (last == 0) last = at - .016f; }
+        public static float timeSinceLevelLoad { get { return UnityEngine.Time.timeSinceLevelLoad; } }
         public static float unscaledTime { get { Tick(); return at; } } public static float unscaledDeltaTime { get { Tick(); return Mathf.Clamp(at - last, 0, .33f); } } public static float deltaTime { get { return UnityEngine.Time.deltaTime; } } public static float time { get { return UnityEngine.Time.time; } }
         public static float fixedTime { get { return UnityEngine.Time.fixedTime; } } public static float fixedDeltaTime { get { return UnityEngine.Time.fixedDeltaTime; } }
         public static float timeScale { get { return UnityEngine.Time.timeScale; } set { UnityEngine.Time.timeScale = value; } } public static int captureFramerate { get { return UnityEngine.Time.captureFramerate; } set { UnityEngine.Time.captureFramerate = value; } } public static int frameCount { get { return UnityEngine.Time.frameCount; } } public static float realtimeSinceStartup { get { return UnityEngine.Time.realtimeSinceStartup; } }

@@ -38,7 +38,7 @@ static bool StartClr() {   // false: the game is not that far yet
     HMODULE m = LoadLibraryW(L"mscoree.dll"); auto make = m ? (CLRCreateInstanceFnPtr)GetProcAddress(m, "CLRCreateInstance") : nullptr; ICLRMetaHost* meta = nullptr; ICLRRuntimeInfo* info = nullptr; ICLRRuntimeHost* host = nullptr; DWORD ret = 0; HRESULT r = E_FAIL;
     if (make && SUCCEEDED(r = make(CLSID_CLRMetaHost, IID_ICLRMetaHost, (void**)&meta)) && SUCCEEDED(r = meta->GetRuntime(L"v4.0.30319", IID_ICLRRuntimeInfo, (void**)&info)) && SUCCEEDED(r = info->GetInterface(CLSID_CLRRuntimeHost, IID_ICLRRuntimeHost, (void**)&host)) && SUCCEEDED(r = host->Start()))
         r = host->ExecuteInDefaultAppDomain((g_dir + L"\\GUVR.Il2Cpp.dll").c_str(), L"GUVR.Boot", L"Start", L"", &ret);
-    if (FAILED(r)) { Log(".NET runtime: 0x%08lx", r); Status("Error: the .NET runtime does not start in the game"); } else if (ret == 2) return false; else if (ret) Status("Error at startup in the game, see log"); else Log("managed part started (IL2CPP)");
+    if (FAILED(r)) { Log(".NET runtime: 0x%08lx", r); Status("Error: the .NET runtime does not start in the game"); } else if (ret == 2) return false; else if (ret == 3) return true; else if (ret) Status("Error at startup in the game, see log"); else Log("managed part started (IL2CPP)");
     return true;
 }
 // Unity's native functions, for games that stripped Unity's C#. Asked for by the managed part (Bare.Need), on Unity's main thread.
@@ -95,7 +95,12 @@ static DWORD WINAPI Main(void*) {
         LoadLibraryW((g_dir + L"\\openxr_loader.dll").c_str()); HMODULE c = LoadLibraryW((g_dir + L"\\guvr_core.dll").c_str()); auto f = c ? (int(*)())GetProcAddress(c, "guvr_early9") : nullptr; if (f) f(); else Log("guvr_core.dll early: error %lu", GetLastError()); g_shm->early = 0;
     }
     HMODULE mono = nullptr; for (int i = 0; !(mono = FindMono()); i++) { if ((mono = GetModuleHandleW(L"GameAssembly.dll"))) { g_il2cpp = true; break; } if (i > 1200) { Status("No Mono runtime found"); return 0; } Sleep(100); }
-    if (g_il2cpp && sizeof(void*) == 4) { Status("32-bit IL2CPP game: not supported"); return 0; }
+    if (g_il2cpp && sizeof(void*) == 4) {
+        for (auto name : {"il2cpp_runtime_invoke", "il2cpp_type_is_byref", "il2cpp_method_get_flags",
+                "il2cpp_gc_wbarrier_set_field", "il2cpp_gchandle_new", "il2cpp_gchandle_free"}) {
+            if (!GetProcAddress(mono, name)) { Log("missing export %s", name); Status("Error: missing 32-bit IL2CPP runtime API"); return 0; }
+        }
+    }
     auto get = [&](auto& f, const char* s) { *(FARPROC*)&f = GetProcAddress(mono, s); if (!f) Log("missing export %s", s); return f != nullptr; };
     if (g_il2cpp) { if (!get(m_domain_get, "il2cpp_domain_get")) { Status("IL2CPP game with hidden functions: not supported"); return 0; } }
     else if (!(get(m_domain_get, "mono_domain_get") & get(m_invoke, "mono_runtime_invoke") & get(m_assembly_open, "mono_domain_assembly_open") & get(m_get_image, "mono_assembly_get_image") & get(m_class_from_name, "mono_class_from_name") & get(m_get_method, "mono_class_get_method_from_name"))) { Status("Error: Mono runtime does not fit"); return 0; }
@@ -103,7 +108,9 @@ static DWORD WINAPI Main(void*) {
 #ifdef _WIN64
     if (!g_il2cpp && mono == GetModuleHandleW(L"mono.dll")) { int minor = 0, r = UnityMajor(minor) == 4 ? lowcode::Install(mono) : 0; if (r) Log(r > 0 ? "code memory of the game: kept below 2 GB" : "code memory of the game: no way to keep it below 2 GB"); }
 #endif
-    LoadLibraryW((g_dir + L"\\openxr_loader.dll").c_str()); if (HMODULE c = LoadLibraryW((g_dir + L"\\guvr_core.dll").c_str())) if (auto f = (void(*)())GetProcAddress(c, "guvr_pad_early")) f();
+    if (!g_il2cpp || sizeof(void*) == 8) {
+        LoadLibraryW((g_dir + L"\\openxr_loader.dll").c_str()); if (HMODULE c = LoadLibraryW((g_dir + L"\\guvr_core.dll").c_str())) if (auto f = (void(*)())GetProcAddress(c, "guvr_pad_early")) f();
+    }
     Status("Waiting for the game window"); for (int i = 0; !g_wnd; i++) { EnumWindows(OnWnd, 0); if (i % 15 == 5) { EnumWindows(OnDialog, 0); EnumWindows(OnFailed, 0); if (g_failed) { Log("the game cannot start with these arguments"); Status("NO_PLAYER"); return 0; } } Sleep(200); }
     g_after = GetTickCount64() + 2500; DWORD tid = GetWindowThreadProcessId(g_wnd, nullptr);   // let the first scene load
     g_hook = SetWindowsHookExW(WH_GETMESSAGE, OnMessage, g_self, tid); if (!g_hook) { Log("hook error %lu", GetLastError()); Status("Error: window hook failed"); return 0; }

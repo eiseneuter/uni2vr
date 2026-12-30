@@ -17,6 +17,8 @@ namespace GUVR
             return delegate { return Plain.Number(g.Invoke(null, null)); };
         }
         static readonly Func<float> unscaled = Bind("unscaledTime"), game = Bind("time"), fix = Bind("fixedTime");
+        static readonly Func<float> level = Bind("timeSinceLevelLoad");
+        public static float timeSinceLevelLoad { get { return level(); } }
         public static float unscaledTime { get { return unscaled(); } }
         public static float time { get { return game(); } }
         public static float fixedTime { get { return fix(); } }
