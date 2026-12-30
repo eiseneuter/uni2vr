@@ -33,16 +33,21 @@ static void FpsPicture(const int v[3], bool bgra, std::vector<BYTE>& out) {
     }
 }
 // false: nothing to show. A new picture only when a number changes, the headset keeps the last one.
-static bool FpsReady() {
+static bool FpsReady(FrameResult& xr) {
     int v[3]; for (int i = 0; i < 3; i++) { float x = g_fpsNow[i] - (i ? 0 : 1); v[i] = x < 0 ? -1 : (int)(x + .5f); } if (v[0] < 0) return false;
     if (g_fpsBad || !g_sim && !g_headSpace) return false; Target& t = g_fpsT; static DXGI_FORMAT fmt;
-    if (t.img.empty()) { if (!MakeChain(t, FpsPicW, FpsPicH, true, fmt)) { Log("fps display: not possible here"); if (t.sc) xrDestroySwapchain(t.sc); t = Target(); g_fpsBad = true; return false; } t.w = FpsPicW; t.h = FpsPicH; g_fpsWas[0] = -2; }
-    if (!memcmp(v, g_fpsWas, sizeof v)) return true; uint32_t ix = 0;
-    if (!g_sim) { if (XR_FAILED(XRC(xrAcquireSwapchainImage(t.sc, nullptr, &ix)))) return g_fpsWas[0] != -2; XrSwapchainImageWaitInfo wi{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO}; wi.timeout = 1000000000; XRC(xrWaitSwapchainImage(t.sc, &wi)); }
-    std::vector<BYTE> px; FpsPicture(v, fmt == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB, px); g_ctx->UpdateSubresource(t.img[ix].Get(), 0, nullptr, px.data(), FpsPicW * 4, 0); if (!g_sim) XRC(xrReleaseSwapchainImage(t.sc, nullptr)); memcpy(g_fpsWas, v, sizeof v); return true;
+    if (t.img.empty()) { if (!MakeChain(xr, t, FpsPicW, FpsPicH, true, fmt)) { Log("fps display: not possible here"); xr.Retired("retire partial FPS", DropChain(t), 4); t = Target(); g_fpsBad = true; return false; } t.w = FpsPicW; t.h = FpsPicH; g_fpsWas[0] = -2; }
+    if (!memcmp(v, g_fpsWas, sizeof v)) return true;
+    // Even a cleanup release changes which image the compositor would use.
+    g_fpsWas[0] = -2;
+    if (!WriteTarget(xr, t, 4, [&](uint32_t ix) {
+        std::vector<BYTE> px; FpsPicture(v, fmt == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB, px);
+        g_ctx->UpdateSubresource(t.img[ix].Get(), 0, nullptr, px.data(), FpsPicW * 4, 0); return true;
+    })) return false;
+    memcpy(g_fpsWas, v, sizeof v); return true;
 }
 static void FpsLayer(XrCompositionLayerQuad& q) {
     q = {XR_TYPE_COMPOSITION_LAYER_QUAD}; q.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT; q.space = g_headSpace; q.eyeVisibility = XR_EYE_VISIBILITY_BOTH; q.subImage.swapchain = g_fpsT.sc; q.subImage.imageRect = {{0, 0}, {FpsPicW, FpsPicH}};
     float m = 6 / FpsPx; q.size = {FpsPicW / FpsPx, FpsPicH / FpsPx}; q.pose.orientation.w = 1; q.pose.position = {-.5f - m + q.size.width / 2, .45f + FpsH + m - q.size.height / 2, -1.5f};
 }
-static void FpsDrop() { g_fpsT.rtv.clear(); g_fpsT.img.clear(); if (g_fpsT.sc) xrDestroySwapchain(g_fpsT.sc); g_fpsT = Target(); g_fpsWas[0] = -2; g_fpsBad = false; }
+static void FpsDrop() { g_fpsT = Target(); g_fpsWas[0] = -2; g_fpsBad = false; }

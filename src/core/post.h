@@ -157,18 +157,18 @@ static bool Temporal(int in, int eye, const float* e, const float* fov, int w, i
     int n = 1 - t.at; Pass(p_taa.Get(), {g_tmp[in].srv.Get(), t.t[t.at].srv.Get()}, t.t[n].rtv.Get(), w, h); t.at = n; t.valid = e[0] > .5f; memcpy(t.q, q, 16); memcpy(t.p, e + 5, 12); Pass(p_copy.Get(), {t.t[n].srv.Get()}, g_tmp[1 - in].rtv.Get(), w, h); return true;
 }
 // Smooths edges at the rendered size (or the output size if that is smaller), sharpens, scales. dst is the sRGB view of the headset picture.
-static void BlitEye(ID3D11Texture2D* src, ID3D11RenderTargetView* dst, int W, int H, int eye, const float* e, const float* fov) {
-    int aa = g_aa; float sh = g_sharp, bl = g_low; bool tone = fabsf(bl) > .001f; D3D11_TEXTURE2D_DESC d = {}; if (src) src->GetDesc(&d); int w = d.Width, h = d.Height; bool big = w > W + W / 50 || h > H + H / 50; if (aa >= 3) sh = max(sh, aa == 5 ? .16f : .11f); /* mixing pictures costs a little sharpness */ if ((aa == 0 && sh <= 0 && !big && !tone) || !src || g_postState != 2) { Blit(src, dst, W, H); return; }
-    if (!MakeTmp(w, h)) { Blit(src, dst, W, H); return; }
-    float cb[8] = {1.f / w, 1.f / h, (float)w, (float)h, sh, 0, 0, 0}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, cb, 0, 0); Blit(src, g_tmp[0].rtvS.Get(), w, h); int cur = 0;
+static bool BlitEye(ID3D11Texture2D* src, ID3D11RenderTargetView* dst, int W, int H, int eye, const float* e, const float* fov) {
+    int aa = g_aa; float sh = g_sharp, bl = g_low; bool tone = fabsf(bl) > .001f; D3D11_TEXTURE2D_DESC d = {}; if (src) src->GetDesc(&d); int w = d.Width, h = d.Height; bool big = w > W + W / 50 || h > H + H / 50; if (aa >= 3) sh = max(sh, aa == 5 ? .16f : .11f); /* mixing pictures costs a little sharpness */ if ((aa == 0 && sh <= 0 && !big && !tone) || !src || g_postState != 2) return Blit(src, dst, W, H);
+    if (!MakeTmp(w, h)) return Blit(src, dst, W, H);
+    float cb[8] = {1.f / w, 1.f / h, (float)w, (float)h, sh, 0, 0, 0}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, cb, 0, 0); if (!Blit(src, g_tmp[0].rtvS.Get(), w, h)) return false; int cur = 0;
     if (aa == 2 || aa == 4 || aa == 5) {
         Pass(p_edge.Get(), {g_tmp[0].srv.Get()}, g_tmp[2].rtv.Get(), w, h, true); Pass(p_weight.Get(), {g_tmp[2].srv.Get(), t_area.Get(), t_search.Get()}, g_tmp[3].rtv.Get(), w, h, true);
-        bool last = aa == 2 && sh <= 0 && !tone && w == W && h == H; Pass(p_blend.Get(), {g_tmp[0].srvS.Get(), g_tmp[3].srv.Get()}, last ? dst : g_tmp[1].rtvS.Get(), w, h); if (last) return; cur = 1;
+        bool last = aa == 2 && sh <= 0 && !tone && w == W && h == H; Pass(p_blend.Get(), {g_tmp[0].srvS.Get(), g_tmp[3].srv.Get()}, last ? dst : g_tmp[1].rtvS.Get(), w, h); if (last) return true; cur = 1;
     } else if (aa == 1) { Pass(p_fxaa.Get(), {g_tmp[0].srv.Get()}, g_tmp[1].rtv.Get(), w, h); cur = 1; }
     if (aa >= 3 && Temporal(cur, eye, e, fov, w, h)) cur = 1 - cur;
     if (sh > 0) { Pass(p_sharp.Get(), {g_tmp[cur].srv.Get()}, g_tmp[1 - cur].rtv.Get(), w, h); cur = 1 - cur; }
     if (tone) { float c3[8] = {bl}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c3, 0, 0); Pass(p_tone.Get(), {g_tmp[cur].srv.Get()}, g_tmp[1 - cur].rtv.Get(), w, h); cur = 1 - cur; }
-    if (big) { float c2[8] = {1.f / W, 1.f / H}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c2, 0, 0); } Pass(big ? p_down.Get() : p_copy.Get(), {g_tmp[cur].srvS.Get()}, dst, W, H);
+    if (big) { float c2[8] = {1.f / W, 1.f / H}; g_ctx->UpdateSubresource(g_cb.Get(), 0, nullptr, c2, 0, 0); } Pass(big ? p_down.Get() : p_copy.Get(), {g_tmp[cur].srvS.Get()}, dst, W, H); return true;
 }
 // aa: 0 none, 1 FXAA, 2 SMAA, 3 temporal, 4 both
 API void guvr_tone(float black) { g_low = black < -.3f ? -.3f : black > .3f ? .3f : black; }
