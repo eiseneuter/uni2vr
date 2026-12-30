@@ -53,6 +53,12 @@ build.cmd <Managed folder of a Unity 5+ game> <Managed folder of a Unity 4.6 gam
 
 The Unity `Managed` folders are only used as compile references and are not part of this repository. The result is `build\Uni2VR.exe`, a single file that carries all parts.
 
+## Offline regression tests
+
+Run `tests\run.cmd` from the repository root on Windows. The bindings suite uses the installed .NET Framework 4.x C# compiler to compile production `Bindings.cs` with an in-memory configuration fixture. The compatibility suite uses Visual Studio Roslyn (located through `vswhere`) to compile production `Games.cs` and test architecture, scripting backend, anti-cheat blocking, and Unity version detection with temporary synthetic files. It reports a skip when that compiler is unavailable. The suites require no downloads, game install, Unity, or headset. The application's `--sim` mode still runs a game and simulates headset input.
+
+The runner discovers `tests\<feature>\run.cmd` scripts and exits nonzero if any suite fails. Keep offline test sources under `tests\`, outside the production build's source globs.
+
 ## Third-party code
 
 - [MinHook](https://github.com/TsudaKageyu/minhook) – BSD 2-Clause
