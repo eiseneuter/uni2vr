@@ -373,7 +373,13 @@ namespace GUVR
                     Gm.Mark("us: aim, ui"); Aim(); HideUi(); NoScreen(); Alive(eye[0], ref eyePtr[0]); Alive(eye[1], ref eyePtr[1]); Alive(uiRT, ref uiPtr); Alive(uiWT, ref uiWPtr); Jitter();
                     Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff(); LookForFilm(); if (!OnScreen) Pixels.Away(uiCam, canvases); bool uiLast = w3 && Quality.Hd && byHand.Count == 0 && Fixes.On(Fix.UiLast); Gm.Mark("us: render ui"); if (!uiLast) RenderUi(); Gm.Mark("us: before eyes");
                     Native.guvr_panel(ctl.cursorOn && !cursorInWorld ? 8 : 0); Native.guvr_curve(PanelRadius()); Native.guvr_hud_live(folLive && folOn && !HudInWorld ? 1 : 0);
-                    Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff(); Effects.BeforeEyes(); if (w3) { Twins.Look(world[ms].cam, world[ms].real, world[ms].rot, world[ms].fov); Domes.Look(world[ms].real); } Pinned.Begin(); foreach (Shot q in world) if (!q.over) Pinned.Set(q.cam, q.real, q.rot, q.pos, Anchor(q), q.fov, ctl.mode == Controls.Mode.Menu, worldScale); ByHand(uiRT); bool noHud = HudOff(w3, w3 ? world[ms].real : Vector3.zero); Native.guvr_hud_off(noHud ? 1 : 0); HudHide.Look(noHud, world, w3 ? world[ms].cam : null, w3 ? world[ms].real : Vector3.zero, w3 ? world[ms].rot : Quaternion.identity, worldScale); drawnBy.Clear(); foreach (Shot q in world) if (q.cam != null) drawnBy.Add(q.cam); try { TwoSizes.Before(drawnBy); Pinned.On(); HudHide.On(); if (w3) if (!Tilted) Billboards.On(ToWorld(Head()), mainYaw); FarOut(ms); Gm.Mark("drawing the left eye"); RenderEye(0); ByHand(uiWT); Gm.Mark("drawing the right eye"); if (Quality.Hd) Hdrp.Again(); RenderEye(1); if (uiLast) { Gm.Mark("panel"); Pinned.Off(); RenderUi(); } /* in HDRP the first camera of a frame decides about the light of the sky, and the panel has no sky */ Gm.Mark("Uni2VR"); } finally { TwoSizes.After(); Effects.AfterEyes(); FarBack(); ByHand(null); HudHide.Off(); Pinned.Off(); Billboards.Off(); Domes.Off(); } Body.Show(); FovWide(ms); WideCulling(ms); Entry.Keep();
+                    Native.guvr_cull(0, null, 0, 0, null, 0); CullingOff();
+                    try
+                    {
+                        Effects.BeforeEyes(); if (w3) { Twins.Look(world[ms].cam, world[ms].real, world[ms].rot, world[ms].fov); Domes.Look(world[ms].real); } Pinned.Begin(); foreach (Shot q in world) if (!q.over) Pinned.Set(q.cam, q.real, q.rot, q.pos, Anchor(q), q.fov, ctl.mode == Controls.Mode.Menu, worldScale); ByHand(uiRT); bool noHud = HudOff(w3, w3 ? world[ms].real : Vector3.zero); Native.guvr_hud_off(noHud ? 1 : 0); HudHide.Look(noHud, world, w3 ? world[ms].cam : null, w3 ? world[ms].real : Vector3.zero, w3 ? world[ms].rot : Quaternion.identity, worldScale); drawnBy.Clear(); foreach (Shot q in world) if (q.cam != null) drawnBy.Add(q.cam); try { TwoSizes.Before(drawnBy); Pinned.On(); HudHide.On(); if (w3) if (!Tilted) Billboards.On(ToWorld(Head()), mainYaw); FarOut(ms); Gm.Mark("drawing the left eye"); RenderEye(0); ByHand(uiWT); Gm.Mark("drawing the right eye"); if (Quality.Hd) Hdrp.Again(); RenderEye(1); if (uiLast) { Gm.Mark("panel"); Pinned.Off(); RenderUi(); } /* in HDRP the first camera of a frame decides about the light of the sky, and the panel has no sky */ Gm.Mark("Uni2VR"); } finally { TwoSizes.After(); FarBack(); ByHand(null); HudHide.Off(); Pinned.Off(); Billboards.Off(); Domes.Off(); }
+                    }
+                    finally { Effects.AfterEyes(); }
+                    Body.Show(); FovWide(ms); WideCulling(ms); Entry.Keep();
                     l = eyePtr[0]; r = eyePtr[1]; u = uiPtr; uw = uiWPtr; quad = QuadPose(); More(ms); if (ctl.menu.open) mn = new IntPtr(1);
                 }
             }
@@ -964,7 +970,7 @@ namespace GUVR
                 Quaternion a = Anchor(s); Transform t = s.cam.transform; t.position = s.pos + a * hp; t.rotation = a * hr; s.cam.rect = new Rect(0, 0, 1, 1); s.cam.targetTexture = eye[i]; Lens(s.cam, i); s.cam.projectionMatrix = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane);
             }
         }
-        void StackedOff() { foreach (Shot s in world) if (s.over) { s.cam.targetTexture = null; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.rect = s.rect; s.cam.transform.localPosition = s.lp; s.cam.transform.localRotation = s.lr; } }
+        void StackedOff() { foreach (Shot s in world) if (s.over && s.cam != null) { s.cam.targetTexture = null; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.rect = s.rect; s.cam.transform.localPosition = s.lp; s.cam.transform.localRotation = s.lr; } }
         Quaternion Anchor(Shot s) { float y = Yaw(s.rot); bool free = (ctl.mode == Controls.Mode.Aim || (ctl.mode == Controls.Mode.Menu && ctl.firstPerson && ctl.hasView)) && Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f; float slip = Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f ? ctl.slip : 0; float calm = Mathf.Abs(Mathf.DeltaAngle(y, mainYaw)) < 1f ? shakeYaw : 0; return free ? Tilt * Quaternion.Euler(lean, ctl.viewYaw, 0) : lockHorizon ? Tilt * Quaternion.Euler(lean, y - slip + calm, 0) : Quaternion.Euler(0, calm - slip, 0) * s.rot; }
         // Field of view and aspect, not only the matrix: many image effects compute their fog and reflections from these two.
         // lopsided pictures ("Skip Unseen Edge"): the smallest even view around them, for everything that asks the camera for its angle
@@ -1431,26 +1437,79 @@ namespace GUVR
         readonly List<Camera> drawnBy = new List<Camera>();
         void RenderEye(int i)
         {
-            if (film != null) { RenderTexture was = RenderTexture.active; RenderTexture.active = eye[i]; GL.Clear(true, true, Color.black); RenderTexture.active = was; return; }
-            RenderTexture to = Between(), old = RenderTexture.active; if (to == null) to = eye[i]; RenderTexture.active = to; GL.Clear(true, true, Color.black); RenderTexture.active = old;
-            Quaternion unyaw = Quaternion.Euler(0, -centerYaw, 0); Vector3 hp = unyaw * (HeadPos(i) - center) * worldScale; Quaternion hr = unyaw * HeadRot(i); HideParked(true); HideArms(true); HoldChildren(); int dome = MainShot(); if (dome >= 0) Domes.On(world[dome].pos + Anchor(world[dome]) * hp - world[dome].real); DrawTwins(i, hp, hr); bool fovea = Cfg.B("Foveated", false) && Bare.CanMark; if (fovea) { Native.guvr_foveate(to.width, to.height); Native.Submit(renderEvent, 128 + i); } DrawHelpers(i, to, hp, hr);
-            int msx = MainShot(); for (int n = 0; n < world.Count; n++)
+            RenderTexture old = RenderTexture.active;
+            bool heldChildren = false, fovea = false;
+            try
             {
-                Shot s = world[n]; if (s.over) continue; Transform t = s.cam.transform;
-                Quaternion anchor = Anchor(s); Vector3 ls = t.localScale; bool occ = Bare.Occlusion(s.cam); float near = s.cam.nearClipPlane; rendering = true; 
-                // Below a parent of size zero nothing can be moved: both eyes would see the world from the same point. Such a camera leaves its parent while the eyes are drawn.
-                Transform up = t.parent; int place = 0; bool flatParent = up != null && Squashed(up.lossyScale); if (flatParent) { place = t.GetSiblingIndex(); if (!saidSquashed) { saidSquashed = true; Log("the camera hangs below something of size zero (" + up.name + "), freed while drawing"); } }
+                RenderTexture to = film != null ? eye[i] : Between();
+                if (to == null) to = eye[i];
+                try { RenderTexture.active = to; GL.Clear(true, true, Color.black); }
+                finally { RenderTexture.active = old; }
+                if (film != null) return;
+
+                Quaternion unyaw = Quaternion.Euler(0, -centerYaw, 0); Vector3 hp = unyaw * (HeadPos(i) - center) * worldScale; Quaternion hr = unyaw * HeadRot(i);
                 try
                 {
-                    if (flatParent) { t.SetParent(null, false); t.localScale = Vector3.one; }
-                    /* uneven scale would shear the weapon as the head turns */ if ((Mathf.Abs(ls.x - ls.y) > 0.001f || Mathf.Abs(ls.x - ls.z) > 0.001f) && Fixes.On(Fix.EvenCameraScale)) t.localScale = new Vector3(ls.x, ls.x, ls.x);
-                    t.position = s.pos + anchor * hp * (msx >= 0 ? Follows(s, world[msx]) : 1); t.rotation = anchor * hr; StackedOn(i, hp, hr); PlaceChildren(t); s.cam.rect = new Rect(0, 0, 1, 1);
-                    s.cam.targetTexture = to; Lens(s.cam, i); s.cam.nearClipPlane = Near(near, s.cam.farClipPlane); Bare.Occlusion(s.cam, occ && Cfg.B("OcclusionCulling", false)); eyeProj = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane); eyeCam = s.cam; eyeNow = i; shotReal = s.real; shotRot = s.rot; Project(s.cam, eyeProj); OldGui.Pause(s.cam); Bare.Render(s.cam); if (trace && i == 1) Trace(s.cam);
+                    HideParked(true); HideArms(true); heldChildren = true; HoldChildren();
+                    int dome = MainShot(); if (dome >= 0) Domes.On(world[dome].pos + Anchor(world[dome]) * hp - world[dome].real);
+                    DrawTwins(i, hp, hr);
+                    if (Cfg.B("Foveated", false) && Bare.CanMark)
+                    {
+                        Native.guvr_foveate(to.width, to.height);
+                        Native.Submit(renderEvent, 128 + i);
+                        fovea = true;
+                    }
+                    DrawHelpers(i, to, hp, hr);
+                    int msx = MainShot(); for (int n = 0; n < world.Count; n++)
+                    {
+                        Shot s = world[n]; if (s.over) continue; Transform t = s.cam.transform;
+                        Quaternion anchor = Anchor(s); Vector3 ls = t.localScale; bool occ = Bare.Occlusion(s.cam); float near = s.cam.nearClipPlane;
+                        // Below a parent of size zero nothing can be moved: both eyes would see the world from the same point. Such a camera leaves its parent while the eyes are drawn.
+                        Transform up = t.parent; int place = 0; bool flatParent = up != null && Squashed(up.lossyScale); if (flatParent) { place = t.GetSiblingIndex(); if (!saidSquashed) { saidSquashed = true; Log("the camera hangs below something of size zero (" + up.name + "), freed while drawing"); } }
+                        try
+                        {
+                            rendering = true;
+                            if (flatParent) { t.SetParent(null, false); t.localScale = Vector3.one; }
+                            /* uneven scale would shear the weapon as the head turns */ if ((Mathf.Abs(ls.x - ls.y) > 0.001f || Mathf.Abs(ls.x - ls.z) > 0.001f) && Fixes.On(Fix.EvenCameraScale)) t.localScale = new Vector3(ls.x, ls.x, ls.x);
+                            t.position = s.pos + anchor * hp * (msx >= 0 ? Follows(s, world[msx]) : 1); t.rotation = anchor * hr; StackedOn(i, hp, hr); PlaceChildren(t); s.cam.rect = new Rect(0, 0, 1, 1);
+                            s.cam.targetTexture = to; Lens(s.cam, i); s.cam.nearClipPlane = Near(near, s.cam.farClipPlane); Bare.Occlusion(s.cam, occ && Cfg.B("OcclusionCulling", false)); eyeProj = Projection(i, s.cam.nearClipPlane, s.cam.farClipPlane); eyeCam = s.cam; eyeNow = i; shotReal = s.real; shotRot = s.rot; Project(s.cam, eyeProj); OldGui.Pause(s.cam); Bare.Render(s.cam); if (trace && i == 1) Trace(s.cam);
+                        }
+                        finally
+                        {
+                            rendering = false;
+                            try
+                            {
+                                FitsBack(); OldGui.Resume(); s.cam.targetTexture = s.rt; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.nearClipPlane = near; Bare.Occlusion(s.cam, occ); s.cam.rect = s.rect;
+                            }
+                            finally
+                            {
+                                try { try { ReleaseChildren(); } finally { StackedOff(); } }
+                                finally
+                                {
+                                    if (t != null)
+                                    {
+                                        if (flatParent) { t.SetParent(up, false); t.SetSiblingIndex(place); }
+                                        t.localScale = ls; t.localPosition = s.lp; t.localRotation = s.lr;
+                                    }
+                                }
+                            }
+                        }
+                        if (n == aimShot) { aimEyePos = s.pos + anchor * hp; aimEyeRot = anchor * hr; }
+                    }
                 }
-                finally { rendering = false; FitsBack(); OldGui.Resume(); s.cam.targetTexture = s.rt; s.cam.ResetProjectionMatrix(); Bare.ResetAspect(s.cam); s.cam.fieldOfView = s.fov; s.cam.nearClipPlane = near; Bare.Occlusion(s.cam, occ); s.cam.rect = s.rect; if (flatParent) { t.SetParent(up, false); t.SetSiblingIndex(place); } t.localScale = ls; ReleaseChildren(); StackedOff(); t.localPosition = s.lp; t.localRotation = s.lr; }
-                if (n == aimShot) { aimEyePos = s.pos + anchor * hp; aimEyeRot = anchor * hr; }
+                finally
+                {
+                    try { if (fovea) Native.Submit(renderEvent, 130); }
+                    finally { Domes.Off(); HideParked(false); HideArms(false); }
+                }
+                if (to != eye[i]) Bare.Blit(to, eye[i]);
             }
-            if (fovea) Native.Submit(renderEvent, 130); Domes.Off(); HideParked(false); HideArms(false); if (to != eye[i]) Bare.Blit(to, eye[i]); ReleaseScale(); if (aimShot >= 0) DrawReticle(i); if (ctl.menu.pointing || (ctl.rayOn && Cfg.B("AimShow", true))) if (Cfg.B("AimBeam", true)) DrawLaser(i); if (i == 1) trace = false;
+            finally
+            {
+                try { if (heldChildren) ReleaseScale(); }
+                finally { RenderTexture.active = old; }
+            }
+            if (aimShot >= 0) DrawReticle(i); if (ctl.menu.pointing || (ctl.rayOn && Cfg.B("AimShow", true))) if (Cfg.B("AimBeam", true)) DrawLaser(i); if (i == 1) trace = false;
         }
 
         // ---- first person aim: the untouched game camera is the aim ray, the reticle sits where it hits ----
@@ -1491,8 +1550,24 @@ namespace GUVR
         void DrawLaser(int i)
         {
             if (!Lines()) return; Vector3 p; Quaternion q; float a, b; UiPlane(out p, out q, out a, out b); bool mn = ctl.menu.pointing, inWorld = cursorInWorld && !mn; Vector2 uv; float far; if (mn) PointAt(ctl.menu.pos, ctl.menu.rot, ctl.menu.width, ctl.menu.height, 0, ctl.aimPos, ctl.aimRot, out uv, out far); else PointAt(p, q, a, b, PanelRadius(), ctl.aimPos, ctl.aimRot, out uv, out far); if (inWorld) far = Mathf.Min(cursorDist / worldScale, 90) /* farther away it would not be drawn, and nobody sees the difference */; Vector3 d = ctl.aimRot * Vector3.forward, e = ctl.aimPos + d * far, side = Vector3.Cross(d, HeadPos(i) - ctl.aimPos).normalized * .002f, a1 = ctl.aimPos + d * Mathf.Min(.15f, far), a2 = ctl.aimPos + d * Mathf.Min(.3f, far); Color full = new Color(.35f, .8f, 1, .6f), none = new Color(.35f, .8f, 1, 0); // 15 cm, then it fades out over the same length: the dot shows where it points
-            RenderTexture old = RenderTexture.active; RenderTexture.active = eye[i]; GL.PushMatrix(); GL.LoadProjectionMatrix(Projection(i, 0.02f, 100f)); GL.modelview = Matrix4x4.TRS(HeadPos(i), HeadRot(i), new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS);
-            GL.Color(full); Bare.Vertex(ctl.aimPos - side); Bare.Vertex(ctl.aimPos + side); Bare.Vertex(a1 + side); Bare.Vertex(a1 - side); Bare.Vertex(a1 - side); Bare.Vertex(a1 + side); GL.Color(none); Bare.Vertex(a2 + side); Bare.Vertex(a2 - side); if (inWorld) { Vector3 keep = aimPoint, to = e - HeadPos(i), x = Vector3.Cross(Vector3.up, to).normalized, y = Vector3.Cross(to, x).normalized; float z = to.magnitude * DotSize; aimPoint = e; Ring(x * z, y * z, 0, 1.3f, new Color(0, 0, 0, .7f)); Ring(x * z, y * z, 0, .9f, new Color(.35f, .8f, 1, 1)); aimPoint = keep; } GL.End(); GL.PopMatrix(); RenderTexture.active = old;
+            RenderTexture old = RenderTexture.active;
+            bool pushed = false, drawing = false;
+            try
+            {
+                RenderTexture.active = eye[i];
+                GL.PushMatrix(); pushed = true;
+                GL.LoadProjectionMatrix(Projection(i, 0.02f, 100f)); GL.modelview = Matrix4x4.TRS(HeadPos(i), HeadRot(i), new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS); drawing = true;
+                GL.Color(full); Bare.Vertex(ctl.aimPos - side); Bare.Vertex(ctl.aimPos + side); Bare.Vertex(a1 + side); Bare.Vertex(a1 - side); Bare.Vertex(a1 - side); Bare.Vertex(a1 + side); GL.Color(none); Bare.Vertex(a2 + side); Bare.Vertex(a2 - side); if (inWorld) { Vector3 keep = aimPoint, to = e - HeadPos(i), x = Vector3.Cross(Vector3.up, to).normalized, y = Vector3.Cross(to, x).normalized; float z = to.magnitude * DotSize; aimPoint = e; Ring(x * z, y * z, 0, 1.3f, new Color(0, 0, 0, .7f)); Ring(x * z, y * z, 0, .9f, new Color(.35f, .8f, 1, 1)); aimPoint = keep; }
+            }
+            finally
+            {
+                try { if (drawing) GL.End(); }
+                finally
+                {
+                    try { if (pushed) GL.PopMatrix(); }
+                    finally { RenderTexture.active = old; }
+                }
+            }
         }
         // Frames per second and how busy processor and graphics card are: drawn by the core as a layer above HUD, menus and loading screens (fps.h)
         readonly float[] load = { -1, -1 };
@@ -1501,12 +1576,26 @@ namespace GUVR
         {
             if (!Lines()) return;
             Vector3 d = aimPoint - aimEyePos; float size = d.magnitude * Cfg.F("ReticleSize", 0.005f); Quaternion face = Quaternion.LookRotation(d, aimEyeRot * Vector3.up); Vector3 x = face * Vector3.right * size, y = face * Vector3.up * size;
-            RenderTexture old = RenderTexture.active; RenderTexture.active = eye[i]; GL.PushMatrix();
-            GL.LoadProjectionMatrix(Projection(i, 0.05f, 1000f)); GL.modelview = Matrix4x4.TRS(aimEyePos, aimEyeRot, new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS);
-            string shape = Cfg.S("ReticleShape", "dot"); Color dark = new Color(0, 0, 0, .55f), light = Tint(Cfg.S("ReticleColor", "white"));
-            if (shape != "dot" && shape != "cross") { Ring(x, y, .72f, 1.08f, dark); Ring(x, y, .80f, 1f, light); } if (shape == "ring") { Ring(x, y, 0, .22f, dark); Ring(x, y, 0, .15f, light); } if (shape == "dot") { Ring(x, y, 0, .5f, dark); Ring(x, y, 0, .36f, light); }
-            if (shape == "cross") for (int n = 0; n < 2; n++) for (int k = 0; k < 4; k++) { Vector3 a = k == 0 ? x : k == 1 ? -x : k == 2 ? y : -y, c = k < 2 ? y : x; float g = n == 0 ? .06f : 0, t = n == 0 ? .13f : .07f; GL.Color(n == 0 ? dark : light); Bare.Vertex(aimPoint + a * (.3f - g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) + c * t); Bare.Vertex(aimPoint + a * (.3f - g) + c * t); }
-            GL.End(); GL.PopMatrix(); RenderTexture.active = old;
+            RenderTexture old = RenderTexture.active;
+            bool pushed = false, drawing = false;
+            try
+            {
+                RenderTexture.active = eye[i];
+                GL.PushMatrix(); pushed = true;
+                GL.LoadProjectionMatrix(Projection(i, 0.05f, 1000f)); GL.modelview = Matrix4x4.TRS(aimEyePos, aimEyeRot, new Vector3(1, 1, -1)).inverse; lineMat.SetPass(0); GL.Begin(GL.QUADS); drawing = true;
+                string shape = Cfg.S("ReticleShape", "dot"); Color dark = new Color(0, 0, 0, .55f), light = Tint(Cfg.S("ReticleColor", "white"));
+                if (shape != "dot" && shape != "cross") { Ring(x, y, .72f, 1.08f, dark); Ring(x, y, .80f, 1f, light); } if (shape == "ring") { Ring(x, y, 0, .22f, dark); Ring(x, y, 0, .15f, light); } if (shape == "dot") { Ring(x, y, 0, .5f, dark); Ring(x, y, 0, .36f, light); }
+                if (shape == "cross") for (int n = 0; n < 2; n++) for (int k = 0; k < 4; k++) { Vector3 a = k == 0 ? x : k == 1 ? -x : k == 2 ? y : -y, c = k < 2 ? y : x; float g = n == 0 ? .06f : 0, t = n == 0 ? .13f : .07f; GL.Color(n == 0 ? dark : light); Bare.Vertex(aimPoint + a * (.3f - g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) - c * t); Bare.Vertex(aimPoint + a * (1 + g) + c * t); Bare.Vertex(aimPoint + a * (.3f - g) + c * t); }
+            }
+            finally
+            {
+                try { if (drawing) GL.End(); }
+                finally
+                {
+                    try { if (pushed) GL.PopMatrix(); }
+                    finally { RenderTexture.active = old; }
+                }
+            }
         }
         static Color Tint(string c)
         {
@@ -1815,7 +1904,7 @@ namespace GUVR
             foreach (Renderer r in arms) { if (r == null || !r.enabled) continue; char c; sides.TryGetValue(r.GetInstanceID(), out c); if (c == 'l' && l || c == 'r' && rr || c == 'b' && l && rr) { Lively.Part(r); r.enabled = false; armsOff.Add(r); } }
         }
         void PlaceChildren(Transform cam) { foreach (Kid k in kids) if (k.t != cam && !world.Exists(delegate(Shot s) { return s.over && s.cam.transform == k.t; })) { k.t.position = k.pos; k.t.rotation = k.rot; } }
-        void ReleaseChildren() { foreach (Kid k in kids) { k.t.localPosition = k.lp; k.t.localRotation = k.lr; } }
+        void ReleaseChildren() { foreach (Kid k in kids) if (k.t != null) { k.t.localPosition = k.lp; k.t.localRotation = k.lr; } }
         // Unity works out the shape of arms and hands (skinned meshes) once per frame, right after the canvases, and draws it later without looking at the scale again. Armour on a hand would shrink, the hand inside would not.
         // So what will be scaled for the hand already has its new size at that moment, and gets its own back before anything measures it.
         struct Pre { public Transform t; public Vector3 ls; } readonly List<Pre> pre = new List<Pre>(); readonly Dictionary<int, bool> skinned = new Dictionary<int, bool>();
